@@ -305,7 +305,7 @@
         if (subItems.length === 0) return;
 
         const hasActive = subItems.some(it => it.id === state.activeItemId && state.mode === "lesson");
-        const isOpen = !!state.expandedLessons[les.id] || !!q || hasActive;
+        const isOpen = !!state.expandedLessons[les.id] || !!q;
         const cleanLabel = les.label.replace(/^🎯\s*/, "");
 
         html += `
@@ -1524,6 +1524,17 @@
     }
 
     // Sidebar Mobile & Desktop Toggle
+    function syncSidebarResponsive() {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebarBackdrop");
+      if (window.innerWidth >= 1024) {
+        sb.style.display = state.sidebarCollapsedDesktop ? "none" : "";
+        bd.classList.add("hidden");
+      } else {
+        sb.style.display = "";
+      }
+    }
+
     function closeMobileSidebar() {
       const sb = document.getElementById("sidebar");
       const bd = document.getElementById("sidebarBackdrop");
@@ -1537,14 +1548,17 @@
       const sb = document.getElementById("sidebar");
       const bd = document.getElementById("sidebarBackdrop");
       if (window.innerWidth < 1024) {
+        sb.style.display = "";
         const opening = sb.classList.contains("-translate-x-full");
         sb.classList.toggle("-translate-x-full", !opening);
         bd.classList.toggle("hidden", !opening);
       } else {
         state.sidebarCollapsedDesktop = !state.sidebarCollapsedDesktop;
-        sb.classList.toggle("lg:hidden", state.sidebarCollapsedDesktop);
+        syncSidebarResponsive();
+        if (activeResizeHandler) setTimeout(activeResizeHandler, 60);
       }
     });
+    window.addEventListener("resize", syncSidebarResponsive, { passive: true });
     document.getElementById("closeSidebarMobile").addEventListener("click", closeMobileSidebar);
     document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
 
