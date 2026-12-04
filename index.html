@@ -5,16 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Math 10 — Bài Giảng Tương Tác & Bảng Trắng Đồ Thị</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <style>
     body { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
     .note-editor:empty:before { content: attr(data-placeholder); color: #94A3B8; font-style: italic; }
     .note-editor:focus { outline: none; }
     .img-text-input:empty:before { content: attr(data-placeholder); color: #94A3B8; font-weight: 600; }
     .img-text-note { background: transparent; border: 1.5px dashed transparent; transition: border-color .15s, background .15s; }
-    .img-text-note:hover, .img-text-note:focus-within { background: rgba(255,255,255,0.88); border-color: #6366F1; }
+    .img-text-note:hover, .img-text-note:focus-within { background: rgba(255,255,255,0.9); border-color: #6366F1; }
     .img-text-note .note-ctrl { opacity: 0; transition: opacity .15s; }
     .img-text-note:hover .note-ctrl, .img-text-note:focus-within .note-ctrl { opacity: 1; }
     .img-text-input { text-shadow: 0 0 3px rgba(255,255,255,0.96), 0 0 6px rgba(255,255,255,0.92); }
+    .img-math-note { background: rgba(255,255,255,0.92); border: 1.5px solid rgba(226,232,240,0.95); box-shadow: 0 2px 8px rgba(15,23,42,0.08); transition: border-color .15s, box-shadow .15s; }
+    .img-math-note:hover { border-color: #6366F1; box-shadow: 0 4px 12px rgba(99,102,241,0.14); }
+    .img-math-note .note-ctrl { opacity: 0; transition: opacity .15s; }
+    .img-math-note:hover .note-ctrl { opacity: 1; }
+    .math-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.08rem 0.42rem;
+      margin: 0 0.1rem;
+      border-radius: 0.42rem;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      vertical-align: middle;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .math-chip:hover { background: #EEF2FF; border-color: #818CF8; }
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
@@ -144,6 +163,7 @@
               <button type="button" data-wb-tool="hl" class="wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">Tô sáng</button>
               <button type="button" data-wb-tool="rect_hl" class="wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">Khung</button>
               <button type="button" data-wb-tool="text" class="wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">Chữ</button>
+              <button type="button" data-wb-tool="math" class="wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition" title="Chèn công thức MathType lên bảng">∑ Công thức</button>
               <button type="button" data-wb-tool="eraser" class="wb-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">Tẩy</button>
               <span class="w-px h-5 bg-slate-200 mx-1"></span>
               <div id="wbColors" class="flex items-center gap-1.5 px-1"></div>
@@ -200,6 +220,68 @@
     </div>
   </div>
 
+  <!-- ==================== MATHTYPE EQUATION STUDIO MODAL ==================== -->
+  <div id="mathTypeModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center">∑</span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 leading-tight">Soạn thảo Công thức MathType</h3>
+            <p class="text-[11px] text-slate-400">Chọn mẫu công thức hoặc gõ trực tiếp · Nhấp đúp công thức đã chèn để sửa</p>
+          </div>
+        </div>
+        <button id="mtCloseBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Palette Category Tabs -->
+      <div class="px-4 pt-2.5 pb-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-white">
+        <div class="inline-flex p-0.5 rounded-xl bg-slate-100 gap-0.5">
+          <button type="button" data-mt-cat="struct" class="mt-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">Cấu trúc</button>
+          <button type="button" data-mt-cat="math10" class="mt-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">Toán 10</button>
+          <button type="button" data-mt-cat="symbol" class="mt-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">Ký hiệu</button>
+        </div>
+
+        <div id="mtColorRow" class="hidden flex items-center gap-1.5">
+          <span class="text-[11px] text-slate-400 font-medium">Màu:</span>
+          <div id="mtColors" class="flex items-center gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Template Buttons Grid -->
+      <div id="mtPalette" class="px-4 py-2.5 bg-slate-50/60 border-b border-slate-100 flex flex-wrap gap-1.5 max-h-40 overflow-y-auto custom-scroll"></div>
+
+      <!-- Input & Live KaTeX Preview -->
+      <div class="p-4 space-y-3 overflow-y-auto custom-scroll">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="mtInput" class="text-xs font-semibold text-slate-600">Biểu thức Toán (LaTeX)</label>
+            <div class="flex items-center gap-2">
+              <button id="mtNextSlotBtn" type="button" class="text-[11px] font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer" title="Nhảy tới ô trống tiếp theo">Nhảy ô kế ⇥</button>
+              <button id="mtClearInputBtn" type="button" class="text-[11px] font-medium text-slate-400 hover:text-rose-600 cursor-pointer">Xóa trắng</button>
+            </div>
+          </div>
+          <textarea id="mtInput" rows="2" spellcheck="false" placeholder="VD: m = \frac{y_2 - y_1}{x_2 - x_1}   hoặc   \begin{cases} 2x + y = 5 \\ x - y = 1 \end{cases}" class="w-full px-3 py-2 text-sm font-mono rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none resize-y"></textarea>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-semibold text-slate-400 mb-1">Xem trước trực tiếp</div>
+          <div id="mtPreview" class="min-h-[76px] px-4 py-3 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-lg overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-400 hidden sm:inline">Mẹo: Nhấn <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 font-mono text-[10px]">Ctrl+Enter</kbd> để chèn nhanh</span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="mtCancelBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-600 cursor-pointer transition">Hủy</button>
+          <button id="mtInsertBtn" type="button" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer transition shadow-xs">Chèn công thức</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 <script>
     const LESSONS = [{"id": "ALL", "label": "Tất cả (103 tr.)"}, {"id": "Ch5-RevCG", "label": "🎯 Ôn Ch.5: Phép tính & Graphing"}, {"id": "5.7", "label": "5.7 Đồ thị hàm bậc nhất"}, {"id": "Ch5-Test", "label": "Ôn & Test Ch.5"}, {"id": "6.1", "label": "6.1 Hệ số góc"}, {"id": "6.2", "label": "6.2 Song song & Vuông góc"}, {"id": "6.3", "label": "6.3 Math Lab"}, {"id": "6.4", "label": "6.4 Dạng y = mx + b"}, {"id": "6.5", "label": "6.5 Dạng điểm – độ dốc"}, {"id": "6.6", "label": "6.6 Dạng tổng quát"}, {"id": "Ch6-Test", "label": "Ôn & Test Ch.6"}];
     const ITEMS = [{"id": "c5r_calc1", "bookPage": "267–270", "lesson": "Ch5-RevCG", "tab": "theory", "level": "all", "shortLabel": "Phép tính 1: Hàm f(x)", "titleEn": "Ch.5 Review — Calculations 1: Function Notation f(x) & Equations (5.2)", "titleVi": "Ôn tập Phép tính 1: Tính giá trị f(x), giải f(x) = k & lập hàm số", "summary": "<b>Trọng tâm Phép tính 1 (Calculations — Lesson 5.2):</b><br>• <b>Ký hiệu hàm số:</b> <code>y = f(x)</code> biểu diễn biến phụ thuộc <i>y</i> theo biến độc lập <i>x</i> (đọc là <i>f of x</i>, không phải phép nhân).<br>• <b>Tính f(a) [Evaluate]:</b> Thay trực tiếp <code>x = a</code> vào công thức (chú ý dấu ngoặc khi thay số âm).<br>• <b>Tìm x khi biết f(x) = k [Solve]:</b> Đặt biểu thức bằng <code>k</code> rồi giải phương trình bậc nhất tìm <code>x</code>.", "solution": "<b>Ví dụ mẫu kiểm tra nhanh trên lớp:</b><br>• Cho <code>f(x) = 3x - 5</code>:<br>  – Tính <code>f(-2) = 3(-2) - 5 = -6 - 5 = -11</code>.<br>  – Giải <code>f(x) = 10</code>: <code>3x - 5 = 10 ⇒ 3x = 15 ⇒ x = 5</code>.<br>• Quy đổi nhiệt độ <code>F(C) = 1.8C + 32</code>: khi <code>C = 20°C</code> thì <code>F(20) = 68°F</code>; khi <code>F = 50°F</code> thì <code>1.8C = 18 ⇒ C = 10°C</code>."}, {"id": "c5r_calc2", "bookPage": "303–308", "lesson": "Ch5-RevCG", "tab": "theory", "level": "all", "shortLabel": "Phép tính 2: Rate of Change", "titleEn": "Ch.5 Review — Calculations 2: Linear Relations & Constant Rate of Change (5.6)", "titleVi": "Ôn tập Phép tính 2: Kiểm tra Tuyến tính & Công thức Rate of Change", "summary": "<b>Trọng tâm Phép tính 2 (Linearity & Rate of Change — Lesson 5.6):</b><br>• <b>Từ bảng giá trị:</b> Quan hệ là <b>tuyến tính (linear)</b> khi độ chênh lệch <code>Δx</code> không đổi kéo theo <code>Δy</code> cũng không đổi.<br>• <b>Công thức:</b> <code>Rate of Change = Δ(dependent) / Δ(independent) = (y₂ - y₁) / (x₂ - x₁)</code> — luôn ghi kèm <b>đơn vị</b>.<br>• <b>Nhận diện phương trình:</b> Tuyến tính có dạng bậc nhất theo <i>x, y</i> (như <code>Ax + By = C</code>, <code>y = mx + b</code>); có <code>x², y², xy, 1/x</code> là <b>phi tuyến tính (non-linear)</b>.", "solution": "<b>Mẹo tránh sai sót khi tính Rate of Change:</b><br>• Luôn lấy <b>biến phụ thuộc (trục tung)</b> chia cho <b>biến độc lập (trục hoành)</b>.<br>• Giữ đúng thứ tự trừ: nếu tử lấy <code>y₂ - y₁</code> thì mẫu phải lấy <code>x₂ - x₁</code>.<br>• Kiểm tra dấu: đồ thị đi lên ⇒ Rate of Change dương (<code>+</code>); đồ thị đi xuống ⇒ Rate of Change âm (<code>-</code>); đường nằm ngang ⇒ Rate of Change bằng <code>0</code>."}, {"id": "c5r_graph1", "bookPage": "278–294", "lesson": "Ch5-RevCG", "tab": "theory", "level": "all", "shortLabel": "Graphing 1: VLT, Domain & Range", "titleEn": "Ch.5 Review — Graphing 1: Vertical Line Test, Domain & Range (5.3 & 5.5)", "titleVi": "Ôn tập Graphing 1: Kiểm tra hàm số (VLT), đọc Domain & Range trên đồ thị", "summary": "<b>Trọng tâm Graphing 1 (Lessons 5.3 & 5.5):</b><br>• <b>Vertical Line Test (VLT):</b> Quét đường thẳng đứng; nếu cắt đồ thị tại <b>tối đa 1 điểm</b> ở mọi vị trí ⇒ là <b>hàm số (Function)</b>; cắt từ 2 điểm trở lên ⇒ không phải hàm số.<br>• <b>Đọc Domain (trục x):</b> Quét từ <b>trái sang phải</b>. <b>Đọc Range (trục y):</b> Quét từ <b>dưới lên trên</b>.<br>• <b>Ký hiệu đầu mút:</b> Chấm tròn đặc <code>●</code> dùng <code>≤ / ≥</code>; chấm tròn rỗng <code>○</code> dùng <code>&lt; / &gt;</code>; mũi tên <code>→</code> kéo dài ra vô cực (<code>ℝ</code>). Dữ liệu đếm được (vé, người) là <b>rời rạc (discrete)</b> — không nối điểm.", "solution": "<b>Tổng kết nhanh 3 hình minh họa:</b><br>• <b>Hình 1:</b> Đầu trái <code>(-3, 0)</code> chấm đặc, đầu phải <code>(4, 3.5)</code> chấm rỗng ⇒ <code>Domain: {x | -3 ≤ x &lt; 4, x ∈ ℝ}</code>; <code>Range: {y | 0 ≤ y &lt; 3.5, y ∈ ℝ}</code>.<br>• <b>Hình 2:</b> Đường thẳng đứng <code>x = 3</code> cắt parabol ngang tại 2 điểm ⇒ vi phạm VLT ⇒ <b>Not a function</b>.<br>• <b>Hình 3:</b> 5 điểm rời rạc ⇒ liệt kê tập hợp <code>Domain = {1, 2, 3, 4, 5}</code>, <code>Range = {2, 4, 6, 8, 10}</code>."}, {"id": "c5r_graph2", "bookPage": "311–318", "lesson": "Ch5-RevCG", "tab": "theory", "level": "all", "shortLabel": "Graphing 2: Vẽ đường thẳng", "titleEn": "Ch.5 Review — Graphing 2: Sketching Linear Graphs via Intercepts & Rate of Change (5.7)", "titleVi": "Ôn tập Graphing 2: 2 cách vẽ nhanh đồ thị hàm bậc nhất & đọc giá trị f(x)", "summary": "<b>Trọng tâm Graphing 2 (Lesson 5.7):</b><br>• <b>Cách 1 (Dùng 2 giao điểm):</b> Cho <code>x = 0</code> tìm <b>y-intercept</b> <code>(0, b)</code>; cho <code>y = 0</code> tìm <b>x-intercept</b> <code>(a, 0)</code>; chấm thêm 1 điểm kiểm tra rồi nối thẳng.<br>• <b>Cách 2 (Dùng điểm đầu + Rate of Change):</b> Chấm <code>y-intercept</code>, từ đó dịch ngang <code>Δx</code> và dịch dọc <code>Δy</code> theo Rate of Change để lấy điểm tiếp theo.<br>• <b>Đọc đồ thị:</b> Tìm <code>f(4)</code> ⇒ từ <code>x = 4</code> gióng lên đồ thị rồi gióng sang trục <code>y</code>. Giải <code>f(x) = 5</code> ⇒ từ <code>y = 5</code> gióng sang đồ thị rồi gióng xuống trục <code>x</code>.", "solution": "<b>Kiểm chứng 2 ví dụ trên hình:</b><br>• <b>Hình 1 (<code>2x + 3y = 12</code>):</b> <code>x = 0 ⇒ y = 4</code> được <code>(0, 4)</code>; <code>y = 0 ⇒ x = 6</code> được <code>(6, 0)</code>; kiểm tra <code>x = 3 ⇒ y = 2</code>, cả 3 điểm thẳng hàng.<br>• <b>Hình 2 (<code>f(x) = 1.5x - 1</code>):</b> Bắt đầu từ <code>(0, -1)</code>, vì <code>m = 1.5 = 3/2</code> nên sang phải 2 đơn vị, lên trên 3 đơn vị được <code>(2, 2)</code> và tiếp tục <code>(4, 5)</code>."}, {"id": "c5r_ex_c1", "bookPage": "270–271", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "A", "shortLabel": "BT 1: Tính f(x) & Giải x", "titleEn": "Ex. 1 (Calc) — Evaluate f(x) & Solve f(x) = k", "titleVi": "Bài tập 1 (Phép tính): Tính giá trị f(3), f(0), f(-2) & giải f(x) = -13", "summary": "<b>Đề bài (Mức A):</b> Cho hàm số <code>f(x) = -4x + 7</code>.<br>• <b>a)</b> Tính <code>f(3)</code>, <code>f(0)</code>, và <code>f(-2)</code>.<br>• <b>b)</b> Tìm <code>x</code> sao cho <code>f(x) = -13</code> (đối chiếu đường nét đứt đỏ trên hình bên).", "solution": "<b>Đáp án chi tiết Bài 1:</b><br>• <b>a)</b> <code>f(3) = -4(3) + 7 = -12 + 7 = -5</code>.<br>  <code>f(0) = -4(0) + 7 = 7</code>.<br>  <code>f(-2) = -4(-2) + 7 = 8 + 7 = 15</code>.<br>• <b>b)</b> Đặt <code>-4x + 7 = -13</code> ⇒ <code>-4x = -20</code> ⇒ <code>x = 5</code>."}, {"id": "c5r_ex_c2", "bookPage": "271–272", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "A", "shortLabel": "BT 2: Hàm số thập phân g(t)", "titleEn": "Ex. 2 (Calc) — Decimal Function Notation g(t) = 2.5t - 10", "titleVi": "Bài tập 2 (Phép tính): Tính g(6), g(-4) & giải g(t) = 15", "summary": "<b>Đề bài (Mức A):</b> Cho hàm số <code>g(t) = 2.5t - 10</code>.<br>• <b>a)</b> Tính <code>g(6)</code> và <code>g(-4)</code>.<br>• <b>b)</b> Tìm giá trị <code>t</code> sao cho <code>g(t) = 15</code> và đối chiếu trên đồ thị bên cạnh.", "solution": "<b>Đáp án chi tiết Bài 2:</b><br>• <b>a)</b> <code>g(6) = 2.5(6) - 10 = 15 - 10 = 5</code>.<br>  <code>g(-4) = 2.5(-4) - 10 = -10 - 10 = -20</code>.<br>• <b>b)</b> Đặt <code>2.5t - 10 = 15</code> ⇒ <code>2.5t = 25</code> ⇒ <code>t = 10</code>."}, {"id": "c5r_ex_c3", "bookPage": "307–308", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "A–B", "shortLabel": "BT 3: Phân loại Tuyến tính", "titleEn": "Ex. 3 (Calc) — Identify Linear vs. Non-Linear Equations", "titleVi": "Bài tập 3 (Phép tính): Nhận diện 6 phương trình Tuyến tính & Phi tuyến tính", "summary": "<b>Đề bài (Mức A–B):</b> Dựa vào công thức đại số và 6 đồ thị tương ứng bên cạnh, phân loại đâu là <b>Tuyến tính (Linear)</b> và đâu là <b>Phi tuyến tính (Non-linear)</b>; giải thích ngắn gọn.", "solution": "<b>Đáp án chi tiết Bài 3:</b><br>• <b>Tuyến tính (Linear — đồ thị là đường thẳng):</b> <b>a)</b> <code>y = 3x - 5</code>, <b>b)</b> <code>2x + 5y = 10</code>, <b>e)</b> <code>x = -4</code> (đường thẳng đứng), <b>f)</b> <code>y = 6</code> (đường nằm ngang).<br>• <b>Phi tuyến tính (Non-linear — đồ thị cong):</b> <b>c)</b> <code>y = x² + 1</code> (bậc 2 theo <i>x</i>), <b>d)</b> <code>xy = 12</code> (tích 2 biến <i>x·y</i>)."}, {"id": "c5r_ex_c4", "bookPage": "308–309", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B", "shortLabel": "BT 4: Bảng giá trị & Rate", "titleEn": "Ex. 4 (Calc) — Table Linearity Check & Rate of Change", "titleVi": "Bài tập 4 (Phép tính): Kiểm tra Tuyến tính từ 2 bảng giá trị & Tính Rate of Change", "summary": "<b>Đề bài (Mức B):</b> Quan sát Bảng A (thời gian – quãng đường) và Bảng B (cạnh – diện tích) cùng 2 đồ thị đi kèm:<br>• Kiểm tra chênh lệch <code>Δx, Δy</code> để kết luận bảng nào biểu diễn quan hệ tuyến tính.<br>• Tính <b>Rate of Change</b> (kèm đơn vị) cho bảng tuyến tính.", "solution": "<b>Đáp án chi tiết Bài 4:</b><br>• <b>Bảng A:</b> <code>Δt = +3</code> không đổi và <code>Δd = +18</code> không đổi (đồ thị là đường thẳng) ⇒ <b>Tuyến tính (Linear)</b>. <code>Rate of Change = 18 / 3 = 6 km/h</code>.<br>• <b>Bảng B:</b> <code>Δs = +1</code> không đổi nhưng <code>ΔA</code> lần lượt là <code>+3, +5, +7</code> (không bằng nhau, đồ thị cong lên) ⇒ <b>Phi tuyến tính (Non-linear)</b>."}, {"id": "c5r_ex_c5", "bookPage": "308–309", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B", "shortLabel": "BT 5: Rate of Change 2 điểm", "titleEn": "Ex. 5 (Calc) — Rate of Change from Real-World Data Points", "titleVi": "Bài tập 5 (Phép tính): Tính Rate of Change từ 2 bài toán thực tế (có tam giác Rise/Run)", "summary": "<b>Đề bài (Mức B):</b> Dựa vào 2 đồ thị có tam giác <code>Δy / Δx</code> bên cạnh, tính Rate of Change và nêu ý nghĩa:<br>• <b>a)</b> Nhiệt độ phòng giảm đều từ <code>28°C</code> (lúc 0h) xuống <code>16°C</code> (lúc 4h).<br>• <b>b)</b> In <code>50</code> cuốn kỷ yếu tốn <code>$650</code>; in <code>100</code> cuốn tốn <code>$1050</code>.", "solution": "<b>Đáp án chi tiết Bài 5:</b><br>• <b>a)</b> <code>Rate of Change = (16 - 28) / (4 - 0) = -12 / 4 = -3 °C/giờ</code> (mỗi giờ nhiệt độ giảm <code>3°C</code>).<br>• <b>b)</b> <code>Rate of Change = (1050 - 650) / (100 - 50) = 400 / 50 = $8/cuốn</code> (mỗi cuốn in thêm tốn thêm <code>$8</code>)."}, {"id": "c5r_ex_c6", "bookPage": "319–320", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B", "shortLabel": "BT 6: Tìm x-int & y-int", "titleEn": "Ex. 6 (Calc) — Finding x-intercept & y-intercept Algebraically", "titleVi": "Bài tập 6 (Phép tính): Tìm giao điểm trục x-int & y-int của 4 phương trình", "summary": "<b>Đề bài (Mức B):</b> Tìm tọa độ <code>x-intercept</code> (cho <code>y = 0</code>) và <code>y-intercept</code> (cho <code>x = 0</code>) của 4 phương trình <b>a, b, c, d</b> trong bảng bên cạnh (xem đồ thị minh họa câu a).", "solution": "<b>Đáp án chi tiết Bài 6:</b><br>• <b>a) <code>2x - 3y = 12</code>:</b> x-int <code>(6, 0)</code>; y-int <code>(0, -4)</code>.<br>• <b>b) <code>4x + 5y = 20</code>:</b> x-int <code>(5, 0)</code>; y-int <code>(0, 4)</code>.<br>• <b>c) <code>f(x) = -3x + 15</code>:</b> x-int <code>(5, 0)</code>; y-int <code>(0, 15)</code>.<br>• <b>d) <code>y = (1/2)x - 4</code>:</b> x-int <code>(8, 0)</code>; y-int <code>(0, -4)</code>."}, {"id": "c5r_ex_c7", "bookPage": "321–322", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B–C", "shortLabel": "BT 7: Bình nước xả (Word)", "titleEn": "Ex. 7 (Calc) — Real-World Linear Model: Draining Water Tank", "titleVi": "Bài tập 7 (Phép tính): Bài toán bình nước 180 L xả 12 L/phút", "summary": "<b>Đề bài (Mức B–C):</b> Quan sát đồ thị bình chứa <code>180 L</code> xả đều <code>12 L/phút</code>:<br>• <b>a)</b> Viết công thức hàm số <code>V(t)</code>.<br>• <b>b)</b> Tính lượng nước còn lại sau <code>7 phút</code>.<br>• <b>c)</b> Tìm <code>t-intercept</code> (sau bao lâu bình cạn?).<br>• <b>d)</b> Viết <b>Domain</b> và <b>Range</b> thực tế.", "solution": "<b>Đáp án chi tiết Bài 7:</b><br>• <b>a)</b> <code>V(t) = 180 - 12t</code>.<br>• <b>b)</b> <code>V(7) = 180 - 12(7) = 180 - 84 = 96 L</code>.<br>• <b>c)</b> Cho <code>V(t) = 0</code> ⇒ <code>180 - 12t = 0</code> ⇒ <code>t = 15 phút</code> (t-intercept là <code>(15, 0)</code>).<br>• <b>d)</b> <code>Domain: {t | 0 ≤ t ≤ 15, t ∈ ℝ}</code>; <code>Range: {V | 0 ≤ V ≤ 180, V ∈ ℝ}</code>."}, {"id": "c5r_ex_c8", "bookPage": "322–328", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B–C", "shortLabel": "BT 8: Taxi & Điểm thuộc ĐT", "titleEn": "Ex. 8 (Calc) — Taxi Fare Model & Point-on-Line Verification", "titleVi": "Bài tập 8 (Phép tính): Bài toán giá cước Taxi & Kiểm tra điểm thuộc đường thẳng", "summary": "<b>Đề bài (Mức B–C):</b><br>• <b>a)</b> Taxi mở cửa <code>$4.50</code>, thêm <code>$1.80/km</code>. Lập <code>C(d)</code>, tính <code>C(15)</code> và tìm <code>d</code> khi <code>C(d) = $40.50</code>.<br>• <b>b)</b> Kiểm tra điểm <code>P(4, -5)</code> có thuộc đường thẳng <code>y = -2x + 3</code> không? Tìm <code>m</code> để điểm <code>(3, m)</code> thuộc <code>2x - y = 11</code>.", "solution": "<b>Đáp án chi tiết Bài 8:</b><br>• <b>a)</b> <code>C(d) = 1.80d + 4.50</code>.<br>  – <code>C(15) = 1.80(15) + 4.50 = 27 + 4.50 = $31.50</code>.<br>  – <code>1.80d + 4.50 = 40.50</code> ⇒ <code>1.80d = 36</code> ⇒ <code>d = 20 km</code>.<br>• <b>b)</b> Thay <code>x = 4</code> vào <code>y = -2x + 3</code>: <code>y = -2(4) + 3 = -5</code> (đúng bằng tung độ của P) ⇒ <b>Có thuộc đồ thị</b>.<br>  – Thay <code>(3, m)</code> vào <code>2x - y = 11</code>: <code>2(3) - m = 11</code> ⇒ <code>6 - m = 11</code> ⇒ <code>m = -5</code>."}, {"id": "c5r_ex_g1", "bookPage": "294–295", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "A–B", "shortLabel": "BT 9: Đọc đồ thị Hình A", "titleEn": "Ex. 9 (Graph) — Reading Domain, Range & Function Values (Graph A)", "titleVi": "Bài tập 9 (Graphing): Đọc Domain, Range & Giá trị f(x) trên đoạn thẳng (Hình A)", "summary": "<b>Đề bài (Mức A–B):</b> Quan sát đoạn thẳng có đầu trái chấm đặc <code>(-4, -2) ●</code> và đầu phải chấm rỗng <code>(3, 5) ○</code>:<br>• <b>a)</b> Viết <b>Domain</b> và <b>Range</b>.<br>• <b>b)</b> Đọc giá trị <code>f(1)</code> trên đồ thị.<br>• <b>c)</b> Tìm <code>x</code> sao cho <code>f(x) = 2</code>.", "solution": "<b>Đáp án chi tiết Bài 9 (Hình A):</b><br>• <b>a)</b> <code>Domain: {x | -4 ≤ x &lt; 3, x ∈ ℝ}</code> (đầu trái đặc dùng <code>≤</code>, đầu phải rỗng dùng <code>&lt;</code>).<br>  <code>Range: {y | -2 ≤ y &lt; 5, y ∈ ℝ}</code>.<br>• <b>b)</b> Gióng từ <code>x = 1</code> lên đồ thị được <code>f(1) = 3</code>.<br>• <b>c)</b> Gióng từ <code>y = 2</code> sang đồ thị được <code>x = 0</code>."}, {"id": "c5r_ex_g2", "bookPage": "294–295", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "A–B", "shortLabel": "BT 10: Đọc đồ thị Hình B", "titleEn": "Ex. 10 (Graph) — Vertical Line Test, Domain & Range of a Parabola (Graph B)", "titleVi": "Bài tập 10 (Graphing): Kiểm tra VLT, Domain & Range của Parabol (Hình B)", "summary": "<b>Đề bài (Mức A–B):</b> Quan sát Parabol có đỉnh tại <code>(0, 4)</code> và 2 nhánh có mũi tên hướng xuống vô cực:<br>• <b>a)</b> Đồ thị này có phải là hàm số không (dùng <b>Vertical Line Test</b>)?<br>• <b>b)</b> Viết <b>Domain</b> và <b>Range</b>.", "solution": "<b>Đáp án chi tiết Bài 10 (Hình B):</b><br>• <b>a)</b> Mọi đường thẳng đứng đều cắt parabol tại tối đa 1 điểm ⇒ thỏa VLT ⇒ <b>Là hàm số (Function)</b>.<br>• <b>b)</b> Hai mũi tên mở rộng mãi sang trái/phải và đi xuống vô cực từ đỉnh <code>y = 4</code>:<br>  <code>Domain: {x | x ∈ ℝ}</code>; <code>Range: {y | y ≤ 4, y ∈ ℝ}</code>."}, {"id": "c5r_ex_g3", "bookPage": "294–295", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B", "shortLabel": "BT 11: Đọc đồ thị Hình C", "titleEn": "Ex. 11 (Graph) — Vertical Line Test on a Circle (Graph C)", "titleVi": "Bài tập 11 (Graphing): Kiểm tra VLT, Domain & Range của Đường tròn (Hình C)", "summary": "<b>Đề bài (Mức B):</b> Quan sát đường tròn tâm <code>O(0, 0)</code> bán kính <code>3</code>:<br>• <b>a)</b> Dùng đường thẳng đứng nét đứt (VLT) để kết luận có phải hàm số không.<br>• <b>b)</b> Viết <b>Domain</b> và <b>Range</b> của đường tròn.", "solution": "<b>Đáp án chi tiết Bài 11 (Hình C):</b><br>• <b>a)</b> Đường thẳng đứng (ví dụ <code>x = 1.5</code>) cắt đường tròn tại <b>2 điểm phân biệt</b> ⇒ vi phạm VLT ⇒ <b>Không là hàm số (Not a function)</b>.<br>• <b>b)</b> <code>Domain: {x | -3 ≤ x ≤ 3, x ∈ ℝ}</code>; <code>Range: {y | -3 ≤ y ≤ 3, y ∈ ℝ}</code>."}, {"id": "c5r_ex_g4", "bookPage": "319–321", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B", "shortLabel": "BT 12: Đồ thị Xăng (Hình D)", "titleEn": "Ex. 12 (Graph) — Interpreting Real-World Fuel Graph (Graph D)", "titleVi": "Bài tập 12 (Graphing): Đọc giao điểm & Rate of Change trên đồ thị Lượng xăng (Hình D)", "summary": "<b>Đề bài (Mức B):</b> Quan sát đồ thị lượng xăng còn lại <code>V (L)</code> theo quãng đường <code>d (km)</code>:<br>• <b>a)</b> Đọc <code>V-intercept</code> và <code>d-intercept</code>, nêu ý nghĩa thực tế.<br>• <b>b)</b> Tính <b>Rate of Change</b> (kèm đơn vị).<br>• <b>c)</b> Đọc lượng xăng còn lại khi đi được <code>200 km</code>.", "solution": "<b>Đáp án chi tiết Bài 12 (Hình D):</b><br>• <b>a)</b> <code>V-intercept = 50 L</code> (lượng xăng đầy bình ban đầu khi <code>d = 0</code>); <code>d-intercept = 500 km</code> (quãng đường tối đa đến khi cạn bình).<br>• <b>b)</b> <code>Rate of Change = (0 - 50) / (500 - 0) = -0.1 L/km</code> (hay <code>-10 L / 100 km</code>).<br>• <b>c)</b> Tại <code>d = 200 km</code>, gióng lên đồ thị đọc được bình còn <code>30 L</code>."}, {"id": "c5r_ex_g5", "bookPage": "319–321", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B", "shortLabel": "BT 13: Vẽ 2 ĐT & Giao điểm", "titleEn": "Ex. 13 (Graph) — Sketch Two Lines & Find Their Intersection", "titleVi": "Bài tập 13 (Graphing): Vẽ trực tiếp y = 2x - 4 và 3x + 2y = 6 lên lưới tọa độ", "summary": "<b>Thực hành vẽ trực tiếp bằng bút trên ảnh (✏️ Đỏ / ✏️ Xanh):</b><br>• Vẽ <b>(a)</b> <code>y = 2x - 4</code> bằng bút đỏ.<br>• Vẽ <b>(b)</b> <code>3x + 2y = 6</code> bằng bút xanh.<br>• Đọc tọa độ <b>giao điểm chung</b> của hai đường thẳng ngay trên lưới!", "solution": "<b>Bảng điểm chuẩn để kiểm tra Bài 13:</b><br>• <b>(a) <code>y = 2x - 4</code>:</b> Đi qua <code>(0, -4)</code>, <code>(2, 0)</code>, <code>(3, 2)</code>, <code>(4, 4)</code>.<br>• <b>(b) <code>3x + 2y = 6</code>:</b> Đi qua <code>(0, 3)</code>, <code>(2, 0)</code>, <code>(4, -3)</code>, <code>(-2, 6)</code>.<br>• <b>Giao điểm chung:</b> Cả hai đường cùng cắt nhau tại <code>(2, 0)</code>."}, {"id": "c5r_ex_g6", "bookPage": "319–321", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B", "shortLabel": "BT 14: Vẽ từ 2 giao điểm", "titleEn": "Ex. 14 (Graph) — Sketch a Line from x-intercept & y-intercept", "titleVi": "Bài tập 14 (Graphing): Vẽ trực tiếp đường thẳng có x-int = 4, y-int = -2", "summary": "<b>Thực hành vẽ trực tiếp trên lưới tọa độ bên cạnh:</b><br>• <b>a)</b> Chấm 2 điểm <code>x-intercept = 4</code> và <code>y-intercept = -2</code>, rồi nối thành đường thẳng (có mũi tên 2 đầu).<br>• <b>b)</b> Tính Rate of Change và viết phương trình của đường thẳng đó.", "solution": "<b>Đáp án chuẩn Bài 14:</b><br>• <b>a)</b> Nối <code>(4, 0)</code> và <code>(0, -2)</code> (kiểm tra thêm các điểm <code>(2, -1)</code>, <code>(-2, -3)</code>, <code>(6, 1)</code>).<br>• <b>b)</b> <code>Rate of Change = (0 - (-2)) / (4 - 0) = 2 / 4 = 0.5</code> ⇒ Phương trình: <code>y = 0.5x - 2</code>."}, {"id": "c5r_ex_g7", "bookPage": "320–322", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B", "shortLabel": "BT 15: Vẽ từ (0,5) & Rate", "titleEn": "Ex. 15 (Graph) — Sketch a Line Using y-intercept & Rate of Change", "titleVi": "Bài tập 15 (Graphing): Vẽ trực tiếp đường thẳng qua (0, 5) với Rate of Change = -1.5", "summary": "<b>Thực hành vẽ trực tiếp trên lưới tọa độ bên cạnh:</b><br>• Xuất phát từ điểm đầu <code>(0, 5)</code> đã chấm đỏ sẵn.<br>• Vì <code>Rate of Change = -1.5 = -3/2</code>, hãy dịch sang phải <code>2</code>, xuống dưới <code>3</code> để tìm ít nhất 3 điểm nữa rồi nối đường thẳng!", "solution": "<b>Tọa độ các điểm chuẩn Bài 15:</b><br>• Xuất phát từ <code>(0, 5)</code>:<br>  – Dịch <code>+2</code> ngang, <code>-3</code> dọc ⇒ <code>(2, 2)</code>.<br>  – Tiếp tục ⇒ <code>(4, -1)</code> và <code>(6, -4)</code>.<br>• Phương trình tương ứng: <code>y = -1.5x + 5</code>."}, {"id": "c5r_ex_g8", "bookPage": "294–308", "lesson": "Ch5-RevCG", "tab": "exercise", "level": "B–C", "shortLabel": "BT 16: Vẽ đồ thị Rời rạc", "titleEn": "Ex. 16 (Graph) — Discrete vs. Continuous Graph: Movie Tickets", "titleVi": "Bài tập 16 (Graphing): Chấm điểm đồ thị rời rạc C(n) = 12n (Tiền vé xem phim)", "summary": "<b>Thực hành vẽ trực tiếp trên lưới tọa độ bên cạnh:</b><br>• <b>a)</b> Tính và chấm các điểm <code>(n, C)</code> cho <code>n = 0, 1, 2, 3, 4, 5</code> vé với <code>C(n) = 12n</code>.<br>• <b>b)</b> Có được nối các điểm bằng đường liền không? Viết <b>Domain</b> và <b>Range</b>.", "solution": "<b>Đáp án chuẩn Bài 16:</b><br>• <b>a)</b> Các điểm rời rạc: <code>(0, 0), (1, 12), (2, 24), (3, 36), (4, 48), (5, 60)</code>.<br>• <b>b)</b> <b>Không nối điểm</b> vì số lượng vé là số nguyên đếm được (dữ liệu rời rạc — discrete), không thể mua 1.5 vé.<br>  – <code>Domain = {0, 1, 2, 3, 4, 5}</code>; <code>Range = {0, 12, 24, 36, 48, 60}</code>."}, {"id": "c5r_t1", "bookPage": "326–329", "lesson": "Ch5-RevCG", "tab": "test", "level": "all", "shortLabel": "Mini-Test 1: f(x) & Bảng", "titleEn": "Ch.5 Mini-Test — Question 1: Function Notation & Table Linearity (4 pts)", "titleVi": "Mini-Test Chương 5 — Câu 1: Tính f(x), tìm x & Kiểm tra Bảng tuyến tính (4 điểm)", "summary": "<b>Câu 1 (4 điểm):</b><br>• <b>1a (2đ):</b> Cho <code>f(x) = 5x - 8</code>. Tính <code>f(-3)</code> và giải <code>f(x) = 27</code>.<br>• <b>1b (2đ):</b> Bảng <code>(x, y)</code> trên hình có tuyến tính không? Tính <b>Rate of Change</b>.", "solution": "<b>Đáp án & Thang điểm Câu 1:</b><br>• <b>1a (2đ):</b> <code>f(-3) = 5(-3) - 8 = -23</code> (1đ); <code>5x - 8 = 27 ⇒ 5x = 35 ⇒ x = 7</code> (1đ).<br>• <b>1b (2đ):</b> <code>Δx = +2</code> và <code>Δy = -4</code> không đổi ⇒ <b>Tuyến tính</b> (1đ); <code>Rate of Change = -4 / 2 = -2</code> (1đ)."}, {"id": "c5r_t2", "bookPage": "326–329", "lesson": "Ch5-RevCG", "tab": "test", "level": "all", "shortLabel": "Mini-Test 2: Int, Bồn & Điểm", "titleEn": "Ch.5 Mini-Test — Question 2: Intercepts, Water Pump & Point Check (6 pts)", "titleVi": "Mini-Test Chương 5 — Câu 2: Giao điểm trục, Bài toán bồn nước & Kiểm tra điểm (6 điểm)", "summary": "<b>Câu 2 (6 điểm):</b><br>• <b>2a (2đ):</b> Tìm <code>x-intercept</code> và <code>y-intercept</code> của <code>4x - 3y = 24</code>.<br>• <b>2b (2đ):</b> Bồn có sẵn <code>60 L</code>, bơm thêm <code>4 L/phút</code>. Viết <code>V(t)</code> và tìm thời gian đạt <code>100 L</code>.<br>• <b>2c (2đ):</b> Điểm <code>M(-2, 11)</code> có thuộc đường thẳng <code>y = -3x + 5</code> không?", "solution": "<b>Đáp án & Thang điểm Câu 2:</b><br>• <b>2a (2đ):</b> <code>y = 0 ⇒ 4x = 24 ⇒ x-int = (6, 0)</code> (1đ); <code>x = 0 ⇒ -3y = 24 ⇒ y-int = (0, -8)</code> (1đ).<br>• <b>2b (2đ):</b> <code>V(t) = 4t + 60</code> (1đ); <code>4t + 60 = 100 ⇒ 4t = 40 ⇒ t = 10 phút</code> (1đ).<br>• <b>2c (2đ):</b> Thay <code>x = -2</code>: <code>y = -3(-2) + 5 = 11</code> ⇒ <b>M(-2, 11) thuộc đồ thị</b> (2đ)."}, {"id": "c5r_t3", "bookPage": "326–329", "lesson": "Ch5-RevCG", "tab": "test", "level": "all", "shortLabel": "Mini-Test 3: Hành trình A-B-C", "titleEn": "Ch.5 Mini-Test — Question 3: Distance-Time Journey Graph (5 pts)", "titleVi": "Mini-Test Chương 5 — Câu 3: Phân tích đồ thị hành trình 3 đoạn A, B, C (5 điểm)", "summary": "<b>Câu 3 (5 điểm):</b> Dựa vào đồ thị khoảng cách từ nhà <code>d (km)</code> theo thời gian <code>t (h)</code> bên cạnh:<br>• Mô tả chuyển động trên 3 đoạn <b>A, B, C</b>.<br>• Tính tốc độ (<b>Rate of Change</b>) trên từng đoạn.<br>• Viết <b>Domain</b> và <b>Range</b> của cả hành trình.", "solution": "<b>Đáp án & Thang điểm Câu 3:</b><br>• <b>Đoạn A (0→2h):</b> Đi xa nhà 30 km, <code>Rate of Change = (30 - 0)/(2 - 0) = +15 km/h</code> (1.5đ).<br>• <b>Đoạn B (2→3h):</b> Dừng nghỉ 1 giờ cách nhà 30 km, <code>Rate of Change = 0 km/h</code> (1đ).<br>• <b>Đoạn C (3→5h):</b> Quay về nhà trong 2 giờ, <code>Rate of Change = (0 - 30)/(5 - 3) = -15 km/h</code> (1.5đ).<br>• <b>Domain:</b> <code>0 ≤ t ≤ 5</code>; <b>Range:</b> <code>0 ≤ d ≤ 30</code> (1đ)."}, {"id": "c5r_t4", "bookPage": "326–329", "lesson": "Ch5-RevCG", "tab": "test", "level": "all", "shortLabel": "Mini-Test 4: Vẽ f(x) = -x + 3", "titleEn": "Ch.5 Mini-Test — Question 4: Sketch f(x) = -x + 3 on Grid (5 pts)", "titleVi": "Mini-Test Chương 5 — Câu 4: Tìm giao điểm & Vẽ trực tiếp f(x) = -x + 3 (5 điểm)", "summary": "<b>Câu 4 (5 điểm):</b> Cho hàm số bậc nhất <code>f(x) = -x + 3</code>:<br>• Tìm <code>x-intercept</code> và <code>y-intercept</code>.<br>• Vẽ đường thẳng trực tiếp lên lưới tọa độ bên cạnh.<br>• Viết <b>Domain</b> và <b>Range</b>.", "solution": "<b>Đáp án & Thang điểm Câu 4:</b><br>• <code>x-intercept = (3, 0)</code>, <code>y-intercept = (0, 3)</code> (2đ).<br>• Nối đường thẳng đi qua <code>(-1, 4), (0, 3), (3, 0), (5, -2)</code> có mũi tên 2 đầu (2đ).<br>• <code>Domain: {x | x ∈ ℝ}</code>, <code>Range: {y | y ∈ ℝ}</code> (1đ)."}, {"id": "57_t1", "bookPage": 311, "lesson": "5.7", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 1", "titleEn": "5.7 Interpreting Graphs of Linear Functions — Lesson Focus & Make Connections", "titleVi": "5.7 Đọc & Giải thích đồ thị hàm số bậc nhất — Trọng tâm & Kết nối", "summary": "<b>EN:</b> Use intercepts, rate of change, domain, and range to describe the graph of a linear function.<br><b>VI:</b> Dùng giao điểm với các trục, tốc độ thay đổi, tập xác định và tập giá trị để mô tả đồ thị hàm số bậc nhất.", "solution": "<b>Trọng tâm cần nhấn mạnh:</b><br>• Đồ thị hàm số bậc nhất là đường thẳng không thẳng đứng.<br>• Giao điểm trục tung (vertical intercept) cho giá trị ban đầu khi biến độc lập bằng 0.<br>• Giao điểm trục hoành (horizontal intercept) cho giá trị biến độc lập khi biến phụ thuộc bằng 0."}, {"id": "57_t2", "bookPage": 312, "lesson": "5.7", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 2", "titleEn": "5.7 Construct Understanding — Vertical & Horizontal Intercepts", "titleVi": "5.7 Kiến tạo kiến thức — Giao điểm trục tung & trục hoành", "summary": "<b>EN:</b> Definitions of vertical intercept (y-intercept), horizontal intercept (x-intercept), and how they relate to domain and range.<br><b>VI:</b> Khái niệm giao điểm trục tung, giao điểm trục hoành và mối liên hệ với tập xác định (Domain) & tập giá trị (Range).", "solution": "<b>Ghi nhớ nhanh:</b><br>• Giao điểm trục tung: đặt x = 0, tìm y → điểm (0, b).<br>• Giao điểm trục hoành: đặt y = 0, tìm x → điểm (a, 0).<br>• Trong bài toán thực tế, đồ thị thường chỉ xét trên đoạn giữa hai giao điểm (Domain & Range bị giới hạn)."}, {"id": "57_t3", "bookPage": 313, "lesson": "5.7", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 3", "titleEn": "5.7 Comparing Graphs — Temperature as a Function of Time", "titleVi": "5.7 So sánh các đồ thị — Nhiệt độ theo thời gian", "summary": "<b>EN:</b> Compare linear graphs with positive vs. negative rates of change and different vertical intercepts.<br><b>VI:</b> So sánh các đồ thị tuyến tính có tốc độ thay đổi dương/âm và tung độ gốc khác nhau.", "solution": "<b>Điểm chốt:</b><br>• Đồ thị đi lên từ trái sang phải → tốc độ thay đổi dương (nhiệt độ tăng).<br>• Đồ thị đi xuống từ trái sang phải → tốc độ thay đổi âm (nhiệt độ giảm).<br>• Độ dốc càng lớn thì tốc độ thay đổi càng nhanh."}, {"id": "57_ex1", "bookPage": 314, "lesson": "5.7", "tab": "theory", "level": "all", "shortLabel": "Example 1", "titleEn": "Example 1: Determining Intercepts, Domain, and Range (+ Check Your Understanding #1)", "titleVi": "Ví dụ 1: Tìm giao điểm trục, tập xác định và tập giá trị (+ Tự kiểm tra #1)", "summary": "<b>EN:</b> Scooter fuel consumption graph: identify vertical/horizontal intercepts, rate of change, domain, and range. Includes CYU #1.<br><b>VI:</b> Đồ thị tiêu thụ xăng của xe tay ga: xác định giao điểm 2 trục, tốc độ tiêu thụ, tập xác định và tập giá trị. Kèm câu Tự kiểm tra #1.", "solution": "<b>Example 1:</b><br>• Vertical intercept = 6 L (lúc bắt đầu bình đầy 6 L xăng).<br>• Horizontal intercept = 300 km (đi 300 km thì hết xăng).<br>• Rate of change = −6 / 300 = −0.02 L/km (mỗi km tiêu thụ 0.02 L).<br>• Domain: 0 ≤ d ≤ 300; Range: 0 ≤ V ≤ 6.<br><b>CYU #1:</b> Kiểm tra tương tự: đọc trực tiếp điểm cắt trục tung (lúc t = 0) và trục hoành (lúc biến phụ thuộc = 0), rồi suy ra Domain & Range."}, {"id": "57_ex2", "bookPage": 315, "lesson": "5.7", "tab": "theory", "level": "all", "shortLabel": "Example 2", "titleEn": "Example 2: Sketching a Graph of a Linear Function in Function Notation (+ CYU #2)", "titleVi": "Ví dụ 2: Vẽ phác đồ thị hàm bậc nhất ở dạng ký hiệu hàm (+ Tự kiểm tra #2)", "summary": "<b>EN:</b> Sketch f(x) = −2x + 7 using intercepts or table of values. Includes CYU #2.<br><b>VI:</b> Vẽ đồ thị hàm số f(x) = −2x + 7 bằng cách tìm 2 giao điểm trục hoặc lập bảng giá trị. Kèm Tự kiểm tra #2.", "solution": "<b>Example 2 — f(x) = −2x + 7:</b><br>• Cho x = 0 ⇒ f(0) = 7 → điểm (0, 7).<br>• Cho f(x) = 0 ⇒ −2x + 7 = 0 ⇒ x = 3.5 → điểm (3.5, 0).<br>• Nối hai điểm bằng đường thẳng đi qua hai đầu mũi tên (Domain = ℝ, Range = ℝ).<br><b>CYU #2:</b> Tìm giao trục tung (x = 0) và giao trục hoành (f(x) = 0), vẽ đường thẳng đi qua 2 điểm đó."}, {"id": "57_ex3", "bookPage": 316, "lesson": "5.7", "tab": "theory", "level": "all", "shortLabel": "Example 3", "titleEn": "Example 3: Matching a Graph to a Given Rate of Change & Vertical Intercept (+ CYU #3)", "titleVi": "Ví dụ 3: Chọn đồ thị ứng với tốc độ thay đổi và giao trục tung cho trước (+ Tự kiểm tra #3)", "summary": "<b>EN:</b> Identify which graph has a given rate of change and vertical intercept of 6. Includes CYU #3.<br><b>VI:</b> Xác định đồ thị thỏa mãn tốc độ thay đổi cho trước và cắt trục tung tại 6. Kèm Tự kiểm tra #3.", "solution": "<b>Cách làm chuẩn:</b><br>• Kiểm tra điểm cắt trục tung (0, 6) trước để loại ngay các đồ thị sai.<br>• Tính tốc độ thay đổi Δy / Δx giữa 2 điểm lưới rõ ràng trên các đồ thị còn lại để chọn đáp án khớp đúng giá trị đề cho."}, {"id": "57_ex4a", "bookPage": 317, "lesson": "5.7", "tab": "theory", "level": "all", "shortLabel": "Example 4 (P1)", "titleEn": "Example 4 (Part 1): Solving a Problem Involving a Linear Function — Yearbook Cost", "titleVi": "Ví dụ 4 (Phần 1): Giải bài toán thực tế về hàm bậc nhất — Chi phí in kỷ yếu", "summary": "<b>EN:</b> School yearbook publishing cost graph: determine set-up cost and cost per book (Method 1). Includes CYU #4.<br><b>VI:</b> Đồ thị chi phí in kỷ yếu trường: tìm chi phí cố định ban đầu và chi phí mỗi cuốn (Cách 1). Kèm Tự kiểm tra #4.", "solution": "<b>Example 4 (Cách 1):</b><br>• Chọn 2 điểm rõ trên đường thẳng, tính tốc độ thay đổi = (C₂ − C₁) / (n₂ − n₁) = chi phí in mỗi cuốn.<br>• Chi phí cố định (set-up cost) = giá trị C khi n = 0 (giao trục tung)."}, {"id": "57_ex4b", "bookPage": 318, "lesson": "5.7", "tab": "theory", "level": "all", "shortLabel": "Example 4 (P2)", "titleEn": "Example 4 (Part 2): Method 2 & Discuss the Ideas", "titleVi": "Ví dụ 4 (Phần 2): Cách 2 & Thảo luận khái niệm", "summary": "<b>EN:</b> Method 2 using vertical intercept directly and Discuss the Ideas wrap-up.<br><b>VI:</b> Cách giải thứ 2 dùng trực tiếp giao điểm trục tung và phần Thảo luận củng cố.", "solution": "<b>Chốt bài 5.7:</b><br>• Khi biết trước giao trục tung C(0) và 1 điểm (n, C(n)), ta lấy (C(n) − C(0)) / n để ra đơn giá mỗi cuốn ngay lập tức.<br>• Luôn ghi rõ đơn vị cho cả tốc độ thay đổi lẫn hai giao điểm."}, {"id": "57_e1", "bookPage": 319, "lesson": "5.7", "tab": "exercise", "level": "A", "shortLabel": "Line 1: Câu 1–7", "titleEn": "5.7 Exercises — Line 1 (pp. 319, Questions 1–7, Level A–B)", "titleVi": "Bài tập 5.7 — Line 1 (Tr. 319, Câu 1–7, Mức A–B)", "summary": "<b>EN:</b> Concept questions #1–#3 (Level A) and graph interpretation & sketching #4–#7 (Level B).<br><b>VI:</b> Câu hỏi lý thuyết #1–#3 (Mức A) và bài tập đọc giao điểm, vẽ đồ thị #4–#7 (Mức B).", "solution": "<b>Gợi ý đáp án Line 1 (Câu 1–7):</b><br>• #1–#3: Giao trục tung cho giá trị ban đầu; giao trục hoành cho thời điểm đại lượng về 0; đồ thị đi lên ⇒ rate > 0, đi xuống ⇒ rate < 0.<br>• #4–#5: Đọc trực tiếp tọa độ điểm cắt 2 trục trên lưới, tính rate = Δd/Δt hoặc ΔA/Δt.<br>• #6: Đặt x = 0 tìm f(0) và đặt f(x) = 0 tìm x rồi nối thẳng.<br>• #7: Đọc diện tích ban đầu ở trục tung và số hộp sơn tối đa ở trục hoành."}, {"id": "57_e2", "bookPage": 320, "lesson": "5.7", "tab": "exercise", "level": "B", "shortLabel": "Line 2: Câu 8–10", "titleEn": "5.7 Exercises — Line 2 (p. 320, Questions 8–10, Level B)", "titleVi": "Bài tập 5.7 — Line 2 (Tr. 320, Câu 8–10, Mức B)", "summary": "<b>EN:</b> Temperature graphs (#8), St. Adolphe flood-level problem (#9), Eagle Cab fare graph (#10).<br><b>VI:</b> Đồ thị nhiệt độ (#8), mực nước lũ St. Adolphe (#9), giá cước taxi Eagle Cab (#10).", "solution": "<b>Gợi ý giải Line 2 (Câu 8–10):</b><br>• #8: So sánh điểm cắt trục tung (nhiệt độ lúc 0 giờ) và độ dốc ΔT/Δt của từng địa điểm.<br>• #9: Tốc độ dâng/rút nước = Δh/Δt; kiểm tra giá trị tại giao trục tung.<br>• #10: Giao trục tung = giá mở cửa (base fare); độ dốc = giá cước mỗi km."}, {"id": "57_e3", "bookPage": 321, "lesson": "5.7", "tab": "exercise", "level": "B", "shortLabel": "Line 3: Câu 11–13", "titleEn": "5.7 Exercises — Line 3 (p. 321, Questions 11–13, Level B)", "titleVi": "Bài tập 5.7 — Line 3 (Tr. 321, Câu 11–13, Mức B)", "summary": "<b>EN:</b> Smart car vs. SUV fuel comparison (#11), race distance to finish line (#12), two fuel storage tanks (#13).<br><b>VI:</b> So sánh tiêu hao xăng Smart car & SUV (#11), khoảng cách tới đích (#12), hai bồn chứa nhiên liệu (#13).", "solution": "<b>Gợi ý giải Line 3 (Câu 11–13):</b><br>• #11: So sánh dung tích bình (trục tung), quãng đường đi được (trục hoành) và mức tiêu hao L/100 km.<br>• #12: Đồ thị đi xuống; tốc độ chạy = |Δd/Δt|; thời điểm về đích là giao trục hoành.<br>• #13: Tính tốc độ bơm/xả của từng bồn qua 2 điểm nguyên trên đồ thị."}, {"id": "57_e4", "bookPage": 322, "lesson": "5.7", "tab": "exercise", "level": "B", "shortLabel": "Line 4: Câu 14–18", "titleEn": "5.7 Exercises — Line 4 (p. 322, Questions 14–18, Level B)", "titleVi": "Bài tập 5.7 — Line 4 (Tr. 322, Câu 14–18, Mức B)", "summary": "<b>EN:</b> Sweatshirt order (#14), sketching with restricted domain (#15), Outdoor Club fundraiser (#16), heart rate (#17), intersecting graphs (#18).<br><b>VI:</b> Đặt áo nỉ trường (#14), vẽ đồ thị có miền xác định giới hạn (#15), gây quỹ CLB (#16), nhịp tim tối đa (#17), so sánh hai đồ thị (#18).", "solution": "<b>Gợi ý giải Line 4 (Câu 14–18):</b><br>• #14 & #16: Giao trục tung là chi phí cố định/vốn ban đầu; giao trục hoành ở #16 là điểm hòa vốn (profit = 0).<br>• #15: Chỉ vẽ đoạn thẳng nằm trong khoảng Domain đề cho, đánh dấu chấm đặc ở hai đầu mút.<br>• #17–#18: Dùng công thức rate of change = Δy/Δx và kiểm tra điểm cắt trục."}, {"id": "57_e5", "bookPage": 323, "lesson": "5.7", "tab": "exercise", "level": "C", "shortLabel": "Line 5: Câu 19–20", "titleEn": "5.7 Exercises — Line 5 (p. 323, Questions 19–20, Level C / Extend)", "titleVi": "Bài tập 5.7 — Line 5 (Tr. 323, Câu 19–20, Mức C / Nâng cao)", "summary": "<b>EN:</b> Extend problems: sketching d = f(t) from conditions (#19), Parksville to Duke Point ferry trip (#20).<br><b>VI:</b> Bài tập mở rộng nâng cao: vẽ hàm d = f(t) từ điều kiện (#19) và bài toán chuyến phà Parksville – Duke Point (#20).", "solution": "<b>Gợi ý giải Line 5 (Câu 19–20):</b><br>• #19: Từ giao trục tung và tốc độ thay đổi, xác định thêm 1 điểm nguyên rồi vẽ đường thẳng; lưu ý miền xác định thực tế.<br>• #20: Chia hành trình thành từng đoạn thẳng tuyến tính, tính vận tốc từng đoạn bằng độ dốc Δd/Δt."}, {"id": "ch5_sg1", "bookPage": 324, "lesson": "Ch5-Test", "tab": "test", "level": "all", "shortLabel": "Study Guide 1", "titleEn": "Chapter 5 Study Guide — Key Concepts", "titleVi": "Tổng kết Chương 5 — Kiến thức trọng tâm", "summary": "<b>EN:</b> Complete summary of Chapter 5: Relations, Functions, Domain & Range, Rate of Change, Linear Functions.<br><b>VI:</b> Hệ thống hóa toàn bộ kiến thức Chương 5: Quan hệ, Hàm số, Tập xác định & Tập giá trị, Tốc độ thay đổi, Hàm bậc nhất.", "solution": "<b>Gợi ý ôn tập:</b> Yêu cầu học sinh phân biệt nhanh Relation vs. Function (Vertical Line Test) và Linear vs. Non-linear (tốc độ thay đổi không đổi)."}, {"id": "ch5_sg2", "bookPage": 325, "lesson": "Ch5-Test", "tab": "test", "level": "all", "shortLabel": "Skills Summary", "titleEn": "Chapter 5 Skills Summary — Examples & Methods", "titleVi": "Tổng kết Kỹ năng Chương 5 — Ví dụ mẫu", "summary": "<b>EN:</b> Side-by-side skills summary with worked mini-examples for every section in Chapter 5.<br><b>VI:</b> Bảng tổng hợp kỹ năng giải bài kèm ví dụ ngắn cho từng mục của Chương 5.", "solution": "<b>Điểm lưu ý:</b> Dùng bảng này để kiểm tra nhanh 4 dạng bài bắt buộc trước khi làm Review và Practice Test."}, {"id": "ch5_rev1", "bookPage": 326, "lesson": "Ch5-Test", "tab": "test", "level": "B", "shortLabel": "Review L1: #1–7", "titleEn": "Chapter 5 Review — Line 1 (p. 326, Questions 1–7)", "titleVi": "Ôn tập Chương 5 — Line 1 (Tr. 326, Câu 1–7)", "summary": "<b>EN:</b> Relations, functions, function notation P(n) = 5n − 300, distance-time graphs (#1–#7).<br><b>VI:</b> Quan hệ, hàm số, ký hiệu hàm P(n) = 5n − 300, đồ thị quãng đường – thời gian (#1–#7).", "solution": "<b>Gợi ý Review L1 (#1–7):</b><br>• #3: Tập cặp thứ tự là hàm số khi không có hai cặp nào cùng x mà khác y.<br>• #5: P(n) = 5n − 300 → tính P(n) bằng cách thay trực tiếp n; tìm n khi biết P(n) bằng cách giải phương trình bậc nhất."}, {"id": "ch5_rev2", "bookPage": 327, "lesson": "Ch5-Test", "tab": "test", "level": "B", "shortLabel": "Review L2: #8–13", "titleEn": "Chapter 5 Review — Line 2 (p. 327, Questions 8–13)", "titleVi": "Ôn tập Chương 5 — Line 2 (Tr. 327, Câu 8–13)", "summary": "<b>EN:</b> Vertical line test, domain & range from graphs, linear vs. non-linear ordered pairs (#8–#13).<br><b>VI:</b> Phép thử đường thẳng đứng, đọc Domain & Range từ đồ thị, nhận biết quan hệ tuyến tính (#8–#13).", "solution": "<b>Gợi ý Review L2 (#8–13):</b><br>• #9: Đường thẳng đứng cắt đồ thị tối đa 1 điểm ⇒ hàm số.<br>• #10–#12: Chú ý chấm tròn đặc (≤, ≥) và chấm tròn rỗng (<, >).<br>• #13: Kiểm tra Δy/Δx có không đổi giữa các cặp liên tiếp hay không."}, {"id": "ch5_rev3", "bookPage": 328, "lesson": "Ch5-Test", "tab": "test", "level": "B", "shortLabel": "Review L3: #14–18", "titleEn": "Chapter 5 Review — Line 3 (p. 328, Questions 14–18)", "titleVi": "Ôn tập Chương 5 — Line 3 (Tr. 328, Câu 14–18)", "summary": "<b>EN:</b> Tables & graphs of equations, insulin graph, distance, temperature, profit graphs (#14–#18).<br><b>VI:</b> Lập bảng giá trị và vẽ đồ thị phương trình, đọc đồ thị thực tế (#14–#18).", "solution": "<b>Gợi ý Review L3 (#14–18):</b><br>• #14: Lập bảng ít nhất 3 điểm; đồ thị tuyến tính nếu các điểm thẳng hàng.<br>• #16–#18: Xác định 2 giao điểm trục và tính rate of change kèm đúng đơn vị."}, {"id": "ch5_pt", "bookPage": 329, "lesson": "Ch5-Test", "tab": "test", "level": "C", "shortLabel": "Practice Test Ch.5", "titleEn": "Chapter 5 Practice Test (p. 329, Questions 1–5)", "titleVi": "Đề kiểm tra thử Chương 5 (Tr. 329, Câu 1–5)", "summary": "<b>EN:</b> Full Chapter 5 Practice Test: f(x) = 3 − 6x (#1), non-linear equation (#2), domain/range/intercepts (#3), graph story (#4), table of values (#5).<br><b>VI:</b> Đề kiểm tra thử đầy đủ Chương 5 gồm 5 câu tổng hợp (#1–#5).", "solution": "<b>Đáp án nhanh Practice Test Ch.5:</b><br>• #1: f(−3) = 3 − 6(−3) = 21; nếu f(x) = −15 ⇒ 3 − 6x = −15 ⇒ x = 3.<br>• #2: Phương trình không tuyến tính là phương trình có bậc khác 1 (như x², xy, 1/x).<br>• #3–#5: Kiểm tra đủ Domain, Range, rate of change và giải thích ngữ cảnh thực tế."}, {"id": "61_t1", "bookPage": 332, "lesson": "6.1", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 1", "titleEn": "6.1 Slope of a Line — Lesson Focus & Make Connections", "titleVi": "6.1 Hệ số góc (Độ dốc) của đường thẳng — Trọng tâm & Kết nối", "summary": "<b>EN:</b> Determine the slope of a line segment and a line; connect steepness of roads/ramps to rise and run.<br><b>VI:</b> Xác định độ dốc (slope) của đoạn thẳng và đường thẳng; liên hệ độ dốc thực tế với độ cao (rise) và độ dài ngang (run).", "solution": "<b>Công thức cốt lõi:</b><br>• Slope = Rise / Run (Độ dốc = Độ thay đổi theo trục tung / Độ thay đổi theo trục hoành).<br>• Hệ số góc không phụ thuộc vào cặp điểm nào bạn chọn trên đường thẳng."}, {"id": "61_t2", "bookPage": 333, "lesson": "6.1", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 2", "titleEn": "6.1 Construct Understanding — Roof Steepness & Positive/Negative/Zero/Undefined Slope", "titleVi": "6.1 Kiến tạo kiến thức — 4 loại độ dốc (Dương, Âm, Bằng 0, Không xác định)", "summary": "<b>EN:</b> Compare roofs A, B, C; classify positive, negative, zero (horizontal), and undefined (vertical) slopes.<br><b>VI:</b> So sánh độ dốc mái nhà A, B, C; phân loại 4 trường hợp hệ số góc: dương, âm, bằng 0 (nằm ngang), không xác định (thẳng đứng).", "solution": "<b>4 trường hợp bắt buộc nhớ:</b><br>• Đi lên (trái → phải): m > 0.<br>• Đi xuống (trái → phải): m < 0.<br>• Đường nằm ngang (rise = 0): m = 0.<br>• Đường thẳng đứng (run = 0): m không xác định (undefined)."}, {"id": "61_ex1a", "bookPage": 334, "lesson": "6.1", "tab": "theory", "level": "all", "shortLabel": "Example 1 (P1)", "titleEn": "Example 1: Determining the Slope of a Line Segment (+ CYU #1)", "titleVi": "Ví dụ 1: Tính hệ số góc của đoạn thẳng trên lưới tọa độ (+ Tự kiểm tra #1)", "summary": "<b>EN:</b> Count rise and run from left endpoint to right endpoint for segments AB and CD. Includes CYU #1.<br><b>VI:</b> Đếm rise và run từ điểm trái sang điểm phải cho đoạn AB và CD. Kèm Tự kiểm tra #1.", "solution": "<b>Example 1:</b><br>• Đọc từ trái sang phải: đi lên ⇒ rise dương, đi xuống ⇒ rise âm; đi sang phải ⇒ run dương.<br>• Rút gọn phân số rise/run về tối giản.<br><b>CYU #1:</b> Áp dụng đúng quy tắc đếm ô lưới rồi rút gọn phân số."}, {"id": "61_ex1b", "bookPage": 335, "lesson": "6.1", "tab": "theory", "level": "all", "shortLabel": "Example 1 (P2)", "titleEn": "6.1 Direction Independence & Horizontal/Vertical Slopes", "titleVi": "6.1 Tính không phụ thuộc chiều đếm & Đường ngang/dọc", "summary": "<b>EN:</b> Why calculating slope from D to C gives the same result as from C to D; summary box of slope types.<br><b>VI:</b> Giải thích vì sao tính độ dốc từ D đến C cho kết quả y hệt từ C đến D; khung tổng kết 4 loại độ dốc.", "solution": "<b>Giải thích nhanh:</b> Khi đổi chiều từ C→D sang D→C, cả tử (rise) và mẫu (run) đều đổi dấu, nên tỉ số (−rise)/(−run) = rise/run không thay đổi."}, {"id": "61_ex2", "bookPage": 336, "lesson": "6.1", "tab": "theory", "level": "all", "shortLabel": "Example 2", "titleEn": "Example 2: Drawing a Line Segment with a Given Slope (+ CYU #2)", "titleVi": "Ví dụ 2: Vẽ đoạn thẳng có hệ số góc cho trước (+ Tự kiểm tra #2)", "summary": "<b>EN:</b> Draw line segments with positive and negative fractional slopes starting from a chosen grid point. Includes CYU #2.<br><b>VI:</b> Vẽ đoạn thẳng có độ dốc phân số dương và âm từ một điểm chọn trên lưới. Kèm Tự kiểm tra #2.", "solution": "<b>Cách vẽ nhanh:</b><br>• Chọn 1 điểm bắt đầu bất kỳ trên lưới tọa độ.<br>• Từ điểm đó dịch sang phải đúng bằng mẫu số (run), rồi đi lên (nếu m > 0) hoặc đi xuống (nếu m < 0) đúng bằng tử số (|rise|) để đánh dấu điểm thứ hai, sau đó nối lại."}, {"id": "61_ex3", "bookPage": 337, "lesson": "6.1", "tab": "theory", "level": "all", "shortLabel": "Example 3", "titleEn": "Example 3: Determining Slope Given Two Points — Slope Formula (+ CYU #3)", "titleVi": "Ví dụ 3: Tính hệ số góc khi biết tọa độ 2 điểm — Công thức hệ số góc (+ Tự kiểm tra #3)", "summary": "<b>EN:</b> Derive and apply the slope formula m = (y₂ − y₁) / (x₂ − x₁) for two points on a line. Includes CYU #3.<br><b>VI:</b> Hình thành và áp dụng công thức m = (y₂ − y₁) / (x₂ − x₁) khi biết tọa độ 2 điểm. Kèm Tự kiểm tra #3.", "solution": "<b>Công thức vàng 6.1:</b> m = (y₂ − y₁) / (x₂ − x₁) với x₂ ≠ x₁.<br>• Lưu ý giữ đúng thứ tự trừ ở cả tử và mẫu (lấy điểm 2 trừ điểm 1 ở cả y và x) và cẩn thận dấu ngoặc khi tọa độ âm."}, {"id": "61_ex4", "bookPage": 338, "lesson": "6.1", "tab": "theory", "level": "all", "shortLabel": "Example 4", "titleEn": "Example 4: Interpreting the Slope of a Line — Yvonne's Bike Trip (+ CYU #4)", "titleVi": "Ví dụ 4: Giải thích ý nghĩa thực tế của hệ số góc — Chuyến đi của Yvonne (+ Tự kiểm tra #4)", "summary": "<b>EN:</b> Interpret slope as average speed (rate of change) from Yvonne's distance-time graph. Includes CYU #4.<br><b>VI:</b> Diễn giải hệ số góc như vận tốc trung bình từ đồ thị quãng đường – thời gian của Yvonne. Kèm Tự kiểm tra #4.", "solution": "<b>Example 4:</b><br>• Chọn 2 điểm rõ trên đường thẳng để tính m = Δd / Δt ≈ 24 km/h.<br>• Ý nghĩa: trung bình mỗi giờ Yvonne đi được khoảng 24 km.<br><b>CYU #4:</b> Tính tương tự cho bài toán tiền công theo giờ của Tom (đơn vị $/h)."}, {"id": "61_e1", "bookPage": 339, "lesson": "6.1", "tab": "exercise", "level": "A", "shortLabel": "Line 1: Câu 1–5", "titleEn": "6.1 Exercises — Line 1 (p. 339, Example 4 cont. & Exercises #1–5, Level A)", "titleVi": "Bài tập 6.1 — Line 1 (Tr. 339, Tiếp VD4 & Bài tập #1–5, Mức A)", "summary": "<b>EN:</b> End of Example 4 (part c) + Level A Exercises #1–#5 (recognizing sign of slope, choosing 2 points, road slope photos).<br><b>VI:</b> Phần cuối Ví dụ 4 + Bài tập Mức A #1–#5 (nhận biết dấu độ dốc, giải thích chọn 2 điểm, tính độ dốc con đường).", "solution": "<b>Gợi ý Line 1 (#1–5):</b><br>• #1: Đi lên (trái → phải) ⇒ dương; đi xuống ⇒ âm; nằm ngang ⇒ 0; thẳng đứng ⇒ không xác định.<br>• #2: Mọi tam giác vuông tạo bởi 2 điểm trên đường thẳng đều đồng dạng nên tỉ số rise/run không đổi.<br>• #4–#5: Tính rise/run trực tiếp từ kích thước ghi trên ảnh."}, {"id": "61_e2", "bookPage": 340, "lesson": "6.1", "tab": "exercise", "level": "B", "shortLabel": "Line 2: Câu 6–15", "titleEn": "6.1 Exercises — Line 2 (p. 340, Questions 6–15, Level B)", "titleVi": "Bài tập 6.1 — Line 2 (Tr. 340, Câu 6–15, Mức B)", "summary": "<b>EN:</b> Rise/run/slope from grids (#6), slope from descriptions (#7), sketching lines (#8–#9), artist grid & segments (#10–#15).<br><b>VI:</b> Tính rise, run, slope trên lưới (#6–#7), vẽ đoạn thẳng theo độ dốc (#8–#9), bài toán thực tế máy chạy bộ & mái dốc (#10–#15).", "solution": "<b>Gợi ý Line 2 (#6–15):</b><br>• #6: Đếm rise và run trên từng hình a–d rồi rút gọn.<br>• #7–#9: Dùng trực tiếp m = rise/run; chú ý đổi cùng đơn vị ở #15 (6 in. và 48 in. ⇒ m = 6/48 = 1/8)."}, {"id": "61_e3", "bookPage": 341, "lesson": "6.1", "tab": "exercise", "level": "B", "shortLabel": "Line 3: Câu 16–23", "titleEn": "6.1 Exercises — Line 3 (p. 341, Questions 16–23, Level B)", "titleVi": "Bài tập 6.1 — Line 3 (Tr. 341, Câu 16–23, Mức B)", "summary": "<b>EN:</b> Drainage pipe trench (#16), matching lines to slopes (#17), slope through two points (#18–#20), sketching through a point (#21–#23).<br><b>VI:</b> Rãnh thoát nước (#16), nối đường thẳng với hệ số góc (#17), tính độ dốc qua 2 điểm (#18–#20), vẽ đường qua điểm cho trước (#21–#23).", "solution": "<b>Gợi ý Line 3 (#16–23):</b><br>• #17: Phân loại nhóm dương/âm trước, sau đó so sánh độ dốc lớn/nhỏ.<br>• #18 & #20: Áp dụng m = (y₂ − y₁)/(x₂ − x₁); lỗi hay gặp của học sinh ở #20 là đảo ngược thứ tự trừ giữa tử và mẫu hoặc tính run/rise.<br>• #23: Bắt đầu tại G(−5, 1), dịch theo run và rise của từng câu."}, {"id": "61_e4", "bookPage": 342, "lesson": "6.1", "tab": "exercise", "level": "B", "shortLabel": "Line 4: Câu 24–28", "titleEn": "6.1 Exercises — Line 4 (p. 342, Questions 24–28, Level B–C)", "titleVi": "Bài tập 6.1 — Line 4 (Tr. 342, Câu 24–28, Mức B–C)", "summary": "<b>EN:</b> Classifying slope sign (#24), Tess's experiment (#25), text message cost (#26), Charin's savings (#27), roof pitch (#28).<br><b>VI:</b> Xác định dấu độ dốc (#24), thí nghiệm của Tess (#25), cước tin nhắn (#26), tiền tiết kiệm (#27), độ dốc mái nhà (#28).", "solution": "<b>Gợi ý Line 4 (#24–28):</b><br>• #25–#27: Tính độ dốc m = Δy/Δx và diễn giải đúng ý nghĩa vật lý/tài chính kèm đơn vị.<br>• #28: Pitch của mái nhà chính là tỉ số rise / run (đưa về cùng đơn vị)."}, {"id": "61_e5", "bookPage": 343, "lesson": "6.1", "tab": "exercise", "level": "C", "shortLabel": "Line 5: Câu 29–31", "titleEn": "6.1 Exercises — Line 5 (p. 343, Questions 29–31, Level C / Extend)", "titleVi": "Bài tập 6.1 — Line 5 (Tr. 343, Câu 29–31, Mức C / Nâng cao)", "summary": "<b>EN:</b> Gimli Glider Boeing 767 glide slope (#29), collinear points (#30), 30° angle slope & trigonometry connection (#31).<br><b>VI:</b> Bài toán nâng cao: góc lượn máy bay Boeing 767 (#29), điểm thẳng hàng (#30), liên hệ độ dốc góc 30° (#31).", "solution": "<b>Gợi ý Line 5 (#29–31):</b><br>• #29: Đổi cùng đơn vị độ cao và quãng đường ngang rồi tính tỉ số glide slope.<br>• #30: Ba điểm thẳng hàng khi độ dốc AB bằng độ dốc BC.<br>• #31: Với góc 30° tạo với trục Ox dương, m = tan(30°) = 1/√3 ≈ 0.58."}, {"id": "62_t1", "bookPage": 344, "lesson": "6.2", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 1", "titleEn": "6.2 Slopes of Parallel and Perpendicular Lines — Lesson Focus & Construct Understanding", "titleVi": "6.2 Hệ số góc của đường thẳng song song & vuông góc — Trọng tâm", "summary": "<b>EN:</b> Use slope to determine whether two lines are parallel, perpendicular, or neither.<br><b>VI:</b> Dùng hệ số góc để kiểm tra hai đường thẳng song song, vuông góc hay cắt nhau thông thường.", "solution": "<b>2 quy tắc cốt lõi của 6.2:</b><br>• Song song (Parallel): m₁ = m₂ (và không trùng nhau).<br>• Vuông góc (Perpendicular): m₁ · m₂ = −1, tức m₂ = −1/m₁ (nghịch đảo đối dấu — negative reciprocal)."}, {"id": "62_ex1", "bookPage": 345, "lesson": "6.2", "tab": "theory", "level": "all", "shortLabel": "Example 1", "titleEn": "Example 1: Identifying Parallel Lines (+ CYU #1)", "titleVi": "Ví dụ 1: Nhận biết hai đường thẳng song song (+ Tự kiểm tra #1)", "summary": "<b>EN:</b> Compute slopes of two lines from coordinates and verify whether m₁ = m₂. Includes CYU #1.<br><b>VI:</b> Tính hệ số góc của hai đường thẳng từ tọa độ điểm và kiểm tra xem m₁ = m₂ hay không. Kèm Tự kiểm tra #1.", "solution": "<b>Example 1 & CYU #1:</b><br>• Tính m₁ và m₂ bằng công thức (y₂ − y₁)/(x₂ − x₁).<br>• Nếu m₁ = m₂ ⇒ hai đường thẳng song song (parallel); nếu khác nhau ⇒ không song song."}, {"id": "62_ex2", "bookPage": 346, "lesson": "6.2", "tab": "theory", "level": "all", "shortLabel": "Example 2", "titleEn": "6.2 Perpendicular Slopes & Example 2: Examining Slopes to Compare Lines (+ CYU #2)", "titleVi": "6.2 Đường thẳng vuông góc & Ví dụ 2: So sánh hệ số góc hai đường thẳng (+ Tự kiểm tra #2)", "summary": "<b>EN:</b> Negative reciprocal rule (m₁ · m₂ = −1) + Example 2 classifying pairs of lines as parallel, perpendicular, or neither. Includes CYU #2.<br><b>VI:</b> Quy tắc tích hệ số góc bằng −1 + Ví dụ 2 phân loại cặp đường thẳng (song song, vuông góc, hay không thuộc cả hai). Kèm Tự kiểm tra #2.", "solution": "<b>Cách kiểm tra nhanh:</b><br>• Bằng nhau (m₁ = m₂) ⇒ Parallel.<br>• Tích m₁ · m₂ = −1 (hoặc một đường m = 0, đường kia undefined) ⇒ Perpendicular.<br>• Còn lại ⇒ Neither."}, {"id": "62_ex3", "bookPage": 347, "lesson": "6.2", "tab": "theory", "level": "all", "shortLabel": "Example 3", "titleEn": "Example 3: Identifying a Line Perpendicular to a Given Line (+ CYU #3)", "titleVi": "Ví dụ 3: Xác định đường thẳng vuông góc với đường thẳng cho trước (+ Tự kiểm tra #3)", "summary": "<b>EN:</b> Find the slope of a line perpendicular to a given segment and draw/identify it. Includes CYU #3.<br><b>VI:</b> Tìm hệ số góc đường thẳng vuông góc với đoạn cho trước và xác định tọa độ/đồ thị. Kèm Tự kiểm tra #3.", "solution": "<b>Example 3 & CYU #3:</b><br>• Nếu m = a/b thì hệ số góc vuông góc là m⊥ = −b/a (lật ngược phân số và đổi dấu).<br>• Từ điểm cho trước, dịch theo run và rise của m⊥ để vẽ đường vuông góc."}, {"id": "62_ex4", "bookPage": 348, "lesson": "6.2", "tab": "theory", "level": "all", "shortLabel": "Example 4", "titleEn": "Example 4: Using Slope to Identify a Polygon (+ CYU #4 & Discuss the Ideas)", "titleVi": "Ví dụ 4: Dùng hệ số góc nhận dạng đa giác (+ Tự kiểm tra #4)", "summary": "<b>EN:</b> Determine whether parallelogram ABCD is a rectangle by checking slopes of adjacent sides. Includes CYU #4.<br><b>VI:</b> Kiểm tra hình bình hành ABCD có phải hình chữ nhật không bằng tích hệ số góc hai cạnh kề. Kèm Tự kiểm tra #4.", "solution": "<b>Example 4 & CYU #4:</b><br>• Hình bình hành là hình chữ nhật khi hai cạnh kề vuông góc nhau (m_AB · m_BC = −1).<br>• Tính độ dốc hai cạnh kề: nếu tích = −1 ⇒ có góc vuông ⇒ là hình chữ nhật; ngược lại ⇒ không phải."}, {"id": "62_e1", "bookPage": 349, "lesson": "6.2", "tab": "exercise", "level": "A", "shortLabel": "Line 1: Câu 3–9", "titleEn": "6.2 Exercises — Line 1 (p. 349, Questions 3–9, Level A–B)", "titleVi": "Bài tập 6.2 — Line 1 (Tr. 349, Câu 3–9, Mức A–B)", "summary": "<b>EN:</b> Slopes of parallel/perpendicular lines (#3–#6), golfer alignment (#7), grid comparisons (#8–#9).<br><b>VI:</b> Tìm hệ số góc song song/vuông góc (#3–#6), tư thế đánh golf (#7), so sánh đoạn thẳng trên lưới & tọa độ (#8–#9).", "solution": "<b>Gợi ý Line 1 (#3–9):</b><br>• #3: Song song ⇒ giữ nguyên m.<br>• #4 & #6: Vuông góc ⇒ lấy −1/m (đặc biệt: vuông góc với m = 0 là undefined, và ngược lại).<br>• #5 & #8–#9: Kiểm tra m₁ = m₂ hoặc m₁ · m₂ = −1."}, {"id": "62_e2", "bookPage": 350, "lesson": "6.2", "tab": "exercise", "level": "B", "shortLabel": "Line 2: Câu 10–18", "titleEn": "6.2 Exercises — Line 2 (p. 350, Questions 10–18, Level B)", "titleVi": "Bài tập 6.2 — Line 2 (Tr. 350, Câu 10–18, Mức B)", "summary": "<b>EN:</b> Comparing line pairs (#10–#12), identifying quadrilaterals & rectangles (#13–#15), right triangles & polygons (#16–#18).<br><b>VI:</b> Quan hệ cặp đường thẳng (#10–#12), nhận dạng tứ giác/hình chữ nhật (#13–#15), tam giác vuông (#16–#18).", "solution": "<b>Gợi ý Line 2 (#10–18):</b><br>• #13–#15: Tính độ dốc cả 4 cạnh: 2 cặp cạnh đối song song ⇒ hình bình hành; thêm 1 cặp cạnh kề vuông góc ⇒ hình chữ nhật; chỉ 1 cặp song song ⇒ hình thang (trapezoid).<br>• #16–#18: Tam giác vuông khi tích độ dốc của 2 cạnh bất kỳ bằng −1."}, {"id": "62_e3", "bookPage": 351, "lesson": "6.2", "tab": "exercise", "level": "C", "shortLabel": "Line 3: Câu 19–24", "titleEn": "6.2 Exercises — Line 3 (p. 351, Questions 19–24, Level C / Extend)", "titleVi": "Bài tập 6.2 — Line 3 (Tr. 351, Câu 19–24, Mức C / Nâng cao)", "summary": "<b>EN:</b> Missing vertex of parallelogram/triangle (#19–#20), rhombus diagonals (#21), finding parameter c or a (#22–#23), square construction (#24).<br><b>VI:</b> Tìm đỉnh thứ tư của hình bình hành/tam giác (#19–#20), đường chéo hình thoi (#21), tìm tham số c, a (#22–#23), dựng hình vuông (#24).", "solution": "<b>Gợi ý Line 3 (#19–24):</b><br>• #21: Hai đường chéo của hình thoi luôn vuông góc nhau (m₁ · m₂ = −1).<br>• #22–#23: Lập phương trình m_AB = m_CD (song song) hoặc m_AB · m_CD = −1 (vuông góc) rồi giải tìm ẩn c hoặc a."}, {"id": "62_cp1a", "bookPage": 352, "lesson": "6.2", "tab": "test", "level": "all", "shortLabel": "Checkpoint 1 (Tóm tắt)", "titleEn": "Checkpoint 1: Connections (Lessons 6.1 & 6.2)", "titleVi": "Kiểm tra chặng 1: Hệ thống hóa bài 6.1 & 6.2", "summary": "<b>EN:</b> Visual concept map connecting Lesson 6.1 (Slope) and Lesson 6.2 (Parallel & Perpendicular Lines).<br><b>VI:</b> Sơ đồ kết nối kiến thức giữa bài 6.1 (Hệ số góc) và bài 6.2 (Song song & Vuông góc).", "solution": "<b>Gợi ý dạy:</b> Cho học sinh tự tóm tắt lại 3 công thức chính trước khi sang trang bài tập Assess Your Understanding."}, {"id": "62_cp1b", "bookPage": 353, "lesson": "6.2", "tab": "test", "level": "B", "shortLabel": "Checkpoint 1: #1–8", "titleEn": "Checkpoint 1: Assess Your Understanding (p. 353, Questions 1–8)", "titleVi": "Kiểm tra chặng 1: Đánh giá hiểu bài 6.1 & 6.2 (Tr. 353, Câu 1–8)", "summary": "<b>EN:</b> Assessment questions #1–#4 (Lesson 6.1) and #5–#8 (Lesson 6.2).<br><b>VI:</b> Bài kiểm tra tổng hợp: Câu 1–4 (bài 6.1) và Câu 5–8 (bài 6.2).", "solution": "<b>Gợi ý giải Checkpoint 1 (#1–8):</b><br>• #1–#4: Tính độ dốc từ lưới, từ 2 điểm và diễn giải tốc độ trung bình của Jordan.<br>• #5–#8: Dùng m₁ = m₂ (song song) và m₁ · m₂ = −1 (vuông góc) để kiểm tra tam giác vuông ABC và tìm đỉnh P của tam giác vuông MNP."}, {"id": "63_t1", "bookPage": 354, "lesson": "6.3", "tab": "theory", "level": "all", "shortLabel": "Math Lab 1", "titleEn": "6.3 Math Lab: Investigating Graphs of Linear Functions — Lesson Focus", "titleVi": "6.3 Thực hành Toán: Khảo sát đồ thị hàm số bậc nhất — Mục tiêu", "summary": "<b>EN:</b> Investigate how changing m and b in y = mx + b affects the graph of a linear function.<br><b>VI:</b> Khảo sát ảnh hưởng của hai tham số m và b trong y = mx + b lên vị trí và độ dốc đồ thị.", "solution": "<b>Kết luận thực hành:</b><br>• Thay đổi m làm thay đổi độ nghiêng (slope) của đường thẳng.<br>• Thay đổi b làm tịnh tiến đường thẳng lên/xuống dọc theo trục tung (y-intercept)."}, {"id": "63_t2", "bookPage": 355, "lesson": "6.3", "tab": "theory", "level": "all", "shortLabel": "Math Lab 2", "titleEn": "6.3 Construct Understanding — Try This (Graphing Technology Exploration)", "titleVi": "6.3 Kiến tạo kiến thức — Hoạt động Try This", "summary": "<b>EN:</b> Graph families of lines with same m or same b, observe patterns, and summarize conclusions.<br><b>VI:</b> Vẽ các họ đường thẳng có cùng m hoặc cùng b, quan sát quy luật và rút ra nhận xét.", "solution": "<b>Nhận xét chính:</b><br>• Các đường thẳng có cùng m nhưng khác b sẽ song song với nhau.<br>• Các đường thẳng có cùng b sẽ cùng cắt trục tung tại điểm (0, b)."}, {"id": "63_e1", "bookPage": 356, "lesson": "6.3", "tab": "exercise", "level": "B", "shortLabel": "Line 1: Câu 1–7", "titleEn": "6.3 Assess Your Understanding / Exercises (p. 356, Questions 1–7)", "titleVi": "Bài tập 6.3 — Assess Your Understanding (Tr. 356, Câu 1–7)", "summary": "<b>EN:</b> Read m and b from calculator screens (#1), describe graphs (#2–#3), predict common features (#4–#5), graph without technology (#6–#7).<br><b>VI:</b> Đọc m và b từ đồ thị (#1), mô tả đồ thị (#2–#3), dự đoán điểm chung của họ đường thẳng (#4–#5), vẽ đồ thị bằng tay (#6–#7).", "solution": "<b>Gợi ý giải 6.3 (#1–7):</b><br>• #1–#3: Đọc giao trục tung b trước, sau đó đếm rise/run để tìm m.<br>• #4: Cùng m ⇒ các đường thẳng song song.<br>• #5: Cùng b ⇒ đồng quy tại (0, b).<br>• #6–#7: Chấm điểm (0, b), dùng slope m để lấy điểm thứ hai rồi nối thẳng."}, {"id": "64_t1", "bookPage": 357, "lesson": "6.4", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 1", "titleEn": "6.4 Slope-Intercept Form — Lesson Focus & Make Connections", "titleVi": "6.4 Phương trình dạng Hệ số góc – Tung độ gốc (y = mx + b) — Kết nối", "summary": "<b>EN:</b> Relate the graph of a linear function to its equation in slope-intercept form y = mx + b.<br><b>VI:</b> Liên hệ giữa đồ thị hàm số bậc nhất và phương trình dạng y = mx + b.", "solution": "<b>Ý nghĩa 2 tham số:</b><br>• m = hệ số góc (slope / tốc độ thay đổi).<br>• b = tung độ gốc (y-intercept / giá trị ban đầu khi x = 0)."}, {"id": "64_t2", "bookPage": 358, "lesson": "6.4", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 2", "titleEn": "6.4 Construct Understanding — Deriving y = mx + b", "titleVi": "6.4 Kiến tạo kiến thức — Thiết lập công thức y = mx + b", "summary": "<b>EN:</b> Derive y = mx + b from the slope formula using (0, b) and a general point (x, y).<br><b>VI:</b> Suy ra y = mx + b trực tiếp từ công thức hệ số góc với điểm (0, b) và điểm bất kỳ (x, y).", "solution": "<b>Chứng minh ngắn:</b><br>• m = (y − b) / (x − 0) ⇒ mx = y − b ⇒ y = mx + b."}, {"id": "64_ex12", "bookPage": 359, "lesson": "6.4", "tab": "theory", "level": "all", "shortLabel": "Example 1 & 2", "titleEn": "Example 1 & Example 2: Writing & Graphing y = mx + b (+ CYU #1–#2)", "titleVi": "Ví dụ 1 & Ví dụ 2: Viết phương trình & Vẽ đồ thị y = mx + b (+ Tự kiểm tra #1–#2)", "summary": "<b>EN:</b> Example 1: Write equation given m and b. Example 2: Graph a linear function from y = mx + b. Includes CYU #1 and #2.<br><b>VI:</b> Ví dụ 1: Viết phương trình khi biết m và b. Ví dụ 2: Vẽ đồ thị từ phương trình y = mx + b. Kèm Tự kiểm tra #1 và #2.", "solution": "<b>Example 1 & 2:</b><br>• Thay trực tiếp m và b vào y = mx + b (chú ý dấu của b).<br>• Để vẽ đồ thị: đánh dấu điểm (0, b) trên trục tung, từ đó dịch theo run và rise của m để lấy thêm 1–2 điểm rồi kẻ đường thẳng."}, {"id": "64_ex3", "bookPage": 360, "lesson": "6.4", "tab": "theory", "level": "all", "shortLabel": "Example 3", "titleEn": "Example 3: Writing the Equation of a Linear Function Given Its Graph (+ CYU #3)", "titleVi": "Ví dụ 3: Viết phương trình hàm bậc nhất khi biết đồ thị (+ Tự kiểm tra #3)", "summary": "<b>EN:</b> Read the y-intercept b and calculate slope m from two lattice points on the graph, then verify. Includes CYU #3.<br><b>VI:</b> Đọc tung độ gốc b và tính hệ số góc m từ 2 điểm nguyên trên đồ thị, rồi thử lại bằng một điểm khác. Kèm Tự kiểm tra #3.", "solution": "<b>Example 3 & CYU #3:</b><br>• Đọc điểm cắt trục tung (0, b).<br>• Chọn thêm 1 điểm lưới rõ trên đường thẳng để tính m = rise/run.<br>• Thay vào y = mx + b và thử lại bằng tọa độ 1 điểm bất kỳ trên đồ thị."}, {"id": "64_ex4", "bookPage": 361, "lesson": "6.4", "tab": "theory", "level": "all", "shortLabel": "Example 4", "titleEn": "Example 4: Using an Equation of a Linear Function to Solve a Problem (+ CYU #4)", "titleVi": "Ví dụ 4: Ứng dụng phương trình y = mx + b giải bài toán thực tế (+ Tự kiểm tra #4)", "summary": "<b>EN:</b> Model a real-world cost/income situation with y = mx + b and use it to predict values. Includes CYU #4 (Karim's gym).<br><b>VI:</b> Lập mô hình bài toán thực tế bằng y = mx + b để dự đoán giá trị. Kèm Tự kiểm tra #4 (phí phòng gym của Karim).", "solution": "<b>Example 4 & CYU #4:</b><br>• Xác định phí cố định ban đầu (b) và mức tăng mỗi đơn vị (m).<br>• Viết phương trình dạng C = mn + b rồi thay giá trị n (hoặc C) cần tìm để giải."}, {"id": "64_e1", "bookPage": 362, "lesson": "6.4", "tab": "exercise", "level": "A", "shortLabel": "Line 1: Câu 1–12", "titleEn": "6.4 Exercises — Line 1 (p. 362, Questions 1–12, Level A–B)", "titleVi": "Bài tập 6.4 — Line 1 (Tr. 362, Câu 1–12, Mức A–B)", "summary": "<b>EN:</b> Concept questions (#1–#3), identify m & b (#4), write equations (#5), graph lines (#6–#11), equations from graphs (#12).<br><b>VI:</b> Lý thuyết (#1–#3), đọc m & b (#4), viết phương trình (#5), vẽ đường thẳng (#6–#11), viết phương trình từ đồ thị (#12).", "solution": "<b>Gợi ý Line 1 (#1–12):</b><br>• #4: Đọc hệ số đứng trước x là m, hằng số tự do là b (nếu y = c thì m = 0).<br>• #5–#6: Thay m, b vào y = mx + b; vẽ bắt đầu từ (0, b).<br>• #12: Đọc b tại trục Oy và tính m = rise/run."}, {"id": "64_e2", "bookPage": 363, "lesson": "6.4", "tab": "exercise", "level": "B", "shortLabel": "Line 2: Câu 13–17", "titleEn": "6.4 Exercises — Line 2 (p. 363, Questions 13–17, Level B)", "titleVi": "Bài tập 6.4 — Line 2 (Tr. 363, Câu 13–17, Mức B)", "summary": "<b>EN:</b> Float plane height (#13), online music site (#14), interpreting slope-intercept (#15), Alun's job (#16), matching graphs (#17).<br><b>VI:</b> Độ cao thủy phi cơ (#13), trang nhạc trực tuyến (#14), ý nghĩa y = mx + b (#15), việc làm thêm của Alun (#16), ghép đồ thị (#17).", "solution": "<b>Gợi ý Line 2 (#13–17):</b><br>• #13–#14 & #16: Xác định đại lượng ban đầu b và tốc độ thay đổi m để viết phương trình.<br>• #17: Kiểm tra dấu của m (đi lên/đi xuống) và vị trí cắt trục tung b (trên/dưới gốc tọa độ) để ghép cực nhanh."}, {"id": "64_e3", "bookPage": 364, "lesson": "6.4", "tab": "exercise", "level": "C", "shortLabel": "Line 3: Câu 18–24", "titleEn": "6.4 Exercises — Line 3 (p. 364, Questions 18–24, Level B–C)", "titleVi": "Bài tập 6.4 — Line 3 (Tr. 364, Câu 18–24, Mức B–C)", "summary": "<b>EN:</b> Matching equations to graphs (#18–#20), comparing families of equations (#21), finding b or m given a point (#22–#24).<br><b>VI:</b> Ghép phương trình với đồ thị (#18–#20), so sánh họ đường thẳng (#21), tìm tham số m hoặc b khi biết điểm đi qua (#22–#24).", "solution": "<b>Gợi ý Line 3 (#18–24):</b><br>• #22–#24: Thay tọa độ điểm (x, y) cho trước vào phương trình y = mx + b để giải tìm ẩn b hoặc m còn thiếu."}, {"id": "65_t1", "bookPage": 365, "lesson": "6.5", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 1", "titleEn": "6.5 Slope-Point Form — Lesson Focus & Make Connections", "titleVi": "6.5 Phương trình dạng Hệ số góc – Điểm đi qua — Trọng tâm & Kết nối", "summary": "<b>EN:</b> Relate the graph of a linear function to its equation in slope-point form y − y₁ = m(x − x₁).<br><b>VI:</b> Liên hệ đồ thị hàm bậc nhất với phương trình dạng điểm – độ dốc y − y₁ = m(x − x₁).", "solution": "<b>Khi nào dùng dạng 6.5?</b><br>• Cực kỳ tiện khi biết hệ số góc m và 1 điểm bất kỳ P(x₁, y₁) KHÔNG nằm trên trục tung (hoặc biết 2 điểm bất kỳ)."}, {"id": "65_t2", "bookPage": 366, "lesson": "6.5", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 2", "titleEn": "6.5 Construct Understanding — Deriving Slope-Point Form", "titleVi": "6.5 Kiến tạo kiến thức — Thiết lập công thức y − y₁ = m(x − x₁)", "summary": "<b>EN:</b> Derive y − y₁ = m(x − x₁) directly from m = (y − y₁)/(x − x₁).<br><b>VI:</b> Chứng minh công thức y − y₁ = m(x − x₁) trực tiếp từ định nghĩa hệ số góc.", "solution": "<b>Lưu ý dấu cực quan trọng:</b><br>• Trong y − y₁ = m(x − x₁), dấu trừ nằm sẵn trong công thức!<br>• Ví dụ: y + 3 = 2(x − 4) ⇒ điểm đi qua là (4, −3) chứ KHÔNG phải (−4, 3)."}, {"id": "65_ex1", "bookPage": 367, "lesson": "6.5", "tab": "theory", "level": "all", "shortLabel": "Example 1", "titleEn": "Example 1: Graphing a Linear Function in Slope-Point Form (+ CYU #1)", "titleVi": "Ví dụ 1: Vẽ đồ thị hàm bậc nhất từ dạng Hệ số góc – Điểm (+ Tự kiểm tra #1)", "summary": "<b>EN:</b> Identify slope m and point (x₁, y₁) from y − y₁ = m(x − x₁) and sketch the line. Includes CYU #1.<br><b>VI:</b> Đọc hệ số góc m và tọa độ điểm (x₁, y₁) từ phương trình rồi vẽ đồ thị. Kèm Tự kiểm tra #1.", "solution": "<b>Example 1 & CYU #1:</b><br>• Đổi dấu số đi kèm x và y để lấy tọa độ điểm P(x₁, y₁).<br>• Chấm điểm P lên mặt phẳng tọa độ, dùng m = rise/run lấy thêm 1 điểm rồi nối thẳng."}, {"id": "65_ex2", "bookPage": 368, "lesson": "6.5", "tab": "theory", "level": "all", "shortLabel": "Example 2", "titleEn": "Example 2: Writing an Equation Using a Point on the Line and Its Slope (+ CYU #2)", "titleVi": "Ví dụ 2: Viết phương trình từ đồ thị bằng dạng điểm – độ dốc & đổi sang y = mx + b (+ Tự kiểm tra #2)", "summary": "<b>EN:</b> Write slope-point form from a graph, then convert to slope-intercept form y = mx + b. Includes CYU #2.<br><b>VI:</b> Viết phương trình dạng slope-point từ đồ thị rồi rút gọn về dạng y = mx + b. Kèm Tự kiểm tra #2.", "solution": "<b>Example 2 & CYU #2:</b><br>• Chọn 2 điểm nguyên trên đồ thị để tính m.<br>• Thay m và 1 điểm bất kỳ vào y − y₁ = m(x − x₁).<br>• Nhân bung ngoặc và chuyển y₁ sang vế phải để ra dạng y = mx + b."}, {"id": "65_ex3", "bookPage": 369, "lesson": "6.5", "tab": "theory", "level": "all", "shortLabel": "Example 3", "titleEn": "Example 3: Writing an Equation of a Linear Function Given Two Points (+ CYU #3)", "titleVi": "Ví dụ 3: Viết phương trình đường thẳng đi qua 2 điểm cho trước (+ Tự kiểm tra #3)", "summary": "<b>EN:</b> Use two points to find slope m, write slope-point equation, and apply to polygon interior angle sum. Includes CYU #3 (Celsius/Fahrenheit).<br><b>VI:</b> Tính m từ 2 điểm, lập phương trình đường thẳng và áp dụng cho bài toán tổng góc đa giác. Kèm Tự kiểm tra #3 (đổi độ C – độ F).", "solution": "<b>Example 3 & CYU #3:</b><br>• Tính m = (y₂ − y₁)/(x₂ − x₁).<br>• Thay m cùng 1 trong 2 điểm vào y − y₁ = m(x − x₁) rồi rút gọn.<br>• Với CYU #3: hai điểm (0, 32) và (100, 212) ⇒ m = 180/100 = 9/5 ⇒ F = (9/5)C + 32."}, {"id": "65_ex4a", "bookPage": 370, "lesson": "6.5", "tab": "theory", "level": "all", "shortLabel": "Example 4 (P1)", "titleEn": "Example 4 (Part 1): Equation of a Line Parallel or Perpendicular to a Given Line (+ CYU #4)", "titleVi": "Ví dụ 4 (Phần 1): Viết phương trình đường thẳng song song hoặc vuông góc (+ Tự kiểm tra #4)", "summary": "<b>EN:</b> Continuation of Example 3 part (b) + Example 4 writing equations parallel/perpendicular to a given line through a given point. Includes CYU #4.<br><b>VI:</b> Tiếp phần (b) Ví dụ 3 + Ví dụ 4 viết phương trình đường thẳng đi qua 1 điểm và song song/vuông góc với đường cho trước. Kèm Tự kiểm tra #4.", "solution": "<b>Example 4 & CYU #4:</b><br>• Đọc hệ số góc m của đường thẳng đã cho.<br>• Song song ⇒ giữ nguyên m; vuông góc ⇒ dùng m⊥ = −1/m.<br>• Thay hệ số góc mới và tọa độ điểm đi qua vào y − y₁ = m(x − x₁)."}, {"id": "65_ex4b", "bookPage": 371, "lesson": "6.5", "tab": "theory", "level": "all", "shortLabel": "Example 4 (P2)", "titleEn": "Example 4 (Part 2): Perpendicular Line Solution & Discuss the Ideas (#1–#3)", "titleVi": "Ví dụ 4 (Phần 2): Lời giải phần vuông góc & Thảo luận (#1–#3)", "summary": "<b>EN:</b> Completion of Example 4 part (b) + Discuss the Ideas conceptual check (#1–#3).<br><b>VI:</b> Hoàn thiện lời giải phần (b) Ví dụ 4 và 3 câu Thảo luận củng cố.", "solution": "<b>Chốt bài 6.5:</b> Mọi điểm trên cùng 1 đường thẳng tuy tạo ra dạng slope-point nhìn khác nhau nhưng khi rút gọn về y = mx + b đều cho cùng một phương trình duy nhất."}, {"id": "65_e1", "bookPage": 372, "lesson": "6.5", "tab": "exercise", "level": "A", "shortLabel": "Line 1: Câu 4–11", "titleEn": "6.5 Exercises — Line 1 (p. 372, Questions 4–11, Level A–B)", "titleVi": "Bài tập 6.5 — Line 1 (Tr. 372, Câu 4–11, Mức A–B)", "summary": "<b>EN:</b> Identify slope & point (#4), write slope-point equations (#5, #8–#11), graph lines (#6–#7).<br><b>VI:</b> Đọc hệ số góc & điểm (#4), viết phương trình slope-point (#5, #8–#11), vẽ đồ thị (#6–#7).", "solution": "<b>Gợi ý Line 1 (#4–11):</b><br>• #4: Nhớ đổi dấu khi đọc tọa độ (x₁, y₁).<br>• #5 & #8–#9: Thay trực tiếp m và (x₁, y₁) vào y − y₁ = m(x − x₁).<br>• #11: Tính m từ 2 điểm trước rồi viết phương trình."}, {"id": "65_e2", "bookPage": 373, "lesson": "6.5", "tab": "exercise", "level": "B", "shortLabel": "Line 2: Câu 12–16", "titleEn": "6.5 Exercises — Line 2 (p. 373, Questions 12–16, Level B)", "titleVi": "Bài tập 6.5 — Line 2 (Tr. 373, Câu 12–16, Mức B)", "summary": "<b>EN:</b> Matching graphs to slope-point equations (#12, #14), sign analysis (#13), graphing tech (#15), Chloé's science experiment (#16).<br><b>VI:</b> Ghép đồ thị với phương trình (#12, #14), phân tích dấu (#13), thí nghiệm khoa học của Chloé (#16).", "solution": "<b>Gợi ý Line 2 (#12–16):</b><br>• #12 & #14: Đọc nhanh điểm đi qua (x₁, y₁) và dấu của m để khớp đồ thị.<br>• #16: Chọn 2 cặp dữ liệu từ thí nghiệm tính m rồi lập phương trình."}, {"id": "65_e3", "bookPage": 374, "lesson": "6.5", "tab": "exercise", "level": "C", "shortLabel": "Line 3: Câu 17–27", "titleEn": "6.5 Exercises — Line 3 (p. 374, Questions 17–27, Level B–C)", "titleVi": "Bài tập 6.5 — Line 3 (Tr. 374, Câu 17–27, Mức B–C)", "summary": "<b>EN:</b> Potash Corp (#17), Alberta students (#18), parallel/perpendicular line equations (#19–#24), extend proofs (#25–#27).<br><b>VI:</b> Bài toán Potash (#17), dân số học sinh Alberta (#18), viết phương trình song song/vuông góc (#19–#24), nâng cao (#25–#27).", "solution": "<b>Gợi ý Line 3 (#17–27):</b><br>• #17–#18: Lập 2 cặp (năm, sản lượng/số lượng), tính m rồi viết phương trình.<br>• #20–#24: Tìm m của đường cho trước, lấy m (song song) hoặc −1/m (vuông góc) rồi lắp điểm đi qua."}, {"id": "65_cp2a", "bookPage": 375, "lesson": "6.5", "tab": "test", "level": "all", "shortLabel": "Checkpoint 2 (Tóm tắt)", "titleEn": "Checkpoint 2: Connections (Lessons 6.3, 6.4 & 6.5)", "titleVi": "Kiểm tra chặng 2: Chọn dạng phương trình phù hợp (6.3 – 6.5)", "summary": "<b>EN:</b> Decision chart showing when to choose slope-intercept form vs. slope-point form.<br><b>VI:</b> Sơ đồ chọn nhanh giữa dạng y = mx + b và dạng y − y₁ = m(x − x₁).", "solution": "<b>Quy tắc chọn nhanh:</b> Biết m và y-intercept b ⇒ dùng 6.4; biết m và điểm bất kỳ (hoặc 2 điểm) ⇒ dùng 6.5."}, {"id": "65_cp2b", "bookPage": 376, "lesson": "6.5", "tab": "test", "level": "B", "shortLabel": "Checkpoint 2: #1–4", "titleEn": "Checkpoint 2: Assess Your Understanding (p. 376, Questions 1–4)", "titleVi": "Kiểm tra chặng 2: Đánh giá hiểu bài 6.3 – 6.5 (Tr. 376, Câu 1–4)", "summary": "<b>EN:</b> Assessment problems covering 6.3, 6.4, and 6.5 (Eric's snowmobile ride, graphing, writing equations).<br><b>VI:</b> 4 bài kiểm tra tổng hợp kiến thức 6.3, 6.4, 6.5 (chuyến đi xe trượt tuyết của Eric, vẽ và viết phương trình).", "solution": "<b>Gợi ý Checkpoint 2 (#1–4):</b><br>• #1: Đọc m, b từ y = x − 4.<br>• #2: Đọc giao trục tung và tính độ dốc từ đồ thị của Eric.<br>• #3–#4: Vẽ và viết phương trình tương ứng từng dạng."}, {"id": "66_t1", "bookPage": 377, "lesson": "6.6", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 1", "titleEn": "6.6 General Form of the Equation for a Linear Relation — Lesson Focus", "titleVi": "6.6 Dạng tổng quát của phương trình đường thẳng (Ax + By + C = 0) — Kết nối", "summary": "<b>EN:</b> Relate the graph of a linear relation to its equation in general form Ax + By + C = 0.<br><b>VI:</b> Liên hệ đồ thị quan hệ tuyến tính với phương trình dạng tổng quát Ax + By + C = 0.", "solution": "<b>Điều kiện chuẩn của Dạng tổng quát (General Form):</b><br>• Viết về vế phải bằng 0: Ax + By + C = 0.<br>• A, B, C là các số nguyên (integers), không có phân số.<br>• A là số nguyên không âm (A ≥ 0, thường A > 0)."}, {"id": "66_t2", "bookPage": 378, "lesson": "6.6", "tab": "theory", "level": "all", "shortLabel": "Lý thuyết 2", "titleEn": "6.6 Construct Understanding — Standard Form vs. General Form", "titleVi": "6.6 Kiến tạo kiến thức — Dạng chuẩn & Dạng tổng quát", "summary": "<b>EN:</b> Compare 2x − 3y = 12 (standard form) and 2x − 3y − 12 = 0 (general form) and their intercepts.<br><b>VI:</b> Phân biệt dạng 2x − 3y = 12 và dạng tổng quát 2x − 3y − 12 = 0 cùng cách tìm nhanh 2 giao điểm trục.", "solution": "<b>Mẹo hay:</b> Dạng tổng quát Ax + By + C = 0 tìm giao trục hoành (đặt y = 0) và giao trục tung (đặt x = 0) cực nhanh."}, {"id": "66_ex1", "bookPage": 379, "lesson": "6.6", "tab": "theory", "level": "all", "shortLabel": "Example 1", "titleEn": "Example 1: Rewriting an Equation in General Form (+ CYU #1)", "titleVi": "Ví dụ 1: Biến đổi phương trình về Dạng tổng quát Ax + By + C = 0 (+ Tự kiểm tra #1)", "summary": "<b>EN:</b> Clear fractions and rearrange slope-intercept or slope-point equations into Ax + By + C = 0 with integer A > 0. Includes CYU #1.<br><b>VI:</b> Khử mẫu phân số và chuyển vế để đưa phương trình về Ax + By + C = 0 với A nguyên dương. Kèm Tự kiểm tra #1.", "solution": "<b>Cách đổi chuẩn:</b><br>• Nhân cả hai vế với mẫu số chung để khử hết phân số.<br>• Chuyển tất cả các hạng tử sang một vế sao cho hệ số của x là số dương (A > 0), vế còn lại bằng 0."}, {"id": "66_ex2", "bookPage": 380, "lesson": "6.6", "tab": "theory", "level": "all", "shortLabel": "Example 2", "titleEn": "Example 2: Graphing a Line in General Form Using Intercepts (+ CYU #2)", "titleVi": "Ví dụ 2: Vẽ đường thẳng dạng tổng quát bằng 2 giao điểm trục (+ Tự kiểm tra #2)", "summary": "<b>EN:</b> Find x-intercept (set y = 0) and y-intercept (set x = 0) of 3x + 2y − 18 = 0, then graph. Includes CYU #2.<br><b>VI:</b> Tìm giao trục hoành (cho y = 0) và giao trục tung (cho x = 0) của 3x + 2y − 18 = 0 rồi vẽ đồ thị. Kèm Tự kiểm tra #2.", "solution": "<b>Example 2 — 3x + 2y − 18 = 0:</b><br>• Cho y = 0 ⇒ 3x = 18 ⇒ x = 6 → điểm (6, 0).<br>• Cho x = 0 ⇒ 2y = 18 ⇒ y = 9 → điểm (0, 9).<br>• Nối hai điểm (6, 0) và (0, 9) là xong đồ thị!"}, {"id": "66_ex3", "bookPage": 381, "lesson": "6.6", "tab": "theory", "level": "all", "shortLabel": "Example 3", "titleEn": "Example 3: Determining the Slope of a Line Given Its Equation in General Form (+ CYU #3)", "titleVi": "Ví dụ 3: Tìm hệ số góc từ phương trình Dạng tổng quát (+ Tự kiểm tra #3)", "summary": "<b>EN:</b> Rearrange Ax + By + C = 0 to y = mx + b to read slope m = −A/B. Includes CYU #3.<br><b>VI:</b> Biến đổi Ax + By + C = 0 về y = mx + b để đọc hệ số góc m = −A/B. Kèm Tự kiểm tra #3.", "solution": "<b>Công thức kiểm tra nhanh:</b><br>• Từ Ax + By + C = 0 (với B ≠ 0) ⇒ y = (−A/B)x − C/B ⇒ hệ số góc m = −A/B và tung độ gốc b = −C/B."}, {"id": "66_ex4a", "bookPage": 382, "lesson": "6.6", "tab": "theory", "level": "all", "shortLabel": "Example 4 (P1)", "titleEn": "Example 4 (Part 1): Peanuts & Raisins — Equation from Generated Data (+ CYU #4)", "titleVi": "Ví dụ 4 (Phần 1): Bài toán đậu phộng & nho khô — Lập phương trình từ dữ liệu (+ Tự kiểm tra #4)", "summary": "<b>EN:</b> Peanuts $2/100 g, raisins $1/100 g, budget $10: generate table, graph, and write equation. Includes CYU #4 (Akeego's ribbon shirt).<br><b>VI:</b> Đậu phộng $2/100g, nho khô $1/100g, tổng $10: lập bảng giá trị, vẽ đồ thị và viết phương trình. Kèm Tự kiểm tra #4.", "solution": "<b>Example 4:</b><br>• Gọi p là số phần 100g đậu phộng, r là số phần 100g nho khô ⇒ 2p + r = 10 (hay 2p + r − 10 = 0).<br>• Các cặp nguyên dương: (0, 10), (1, 8), (2, 6), (3, 4), (4, 2), (5, 0)."}, {"id": "66_ex4b", "bookPage": 383, "lesson": "6.6", "tab": "theory", "level": "all", "shortLabel": "Example 4 (P2)", "titleEn": "Example 4 (Part 2): Interpreting the Graph & Discuss the Ideas (#1–#3)", "titleVi": "Ví dụ 4 (Phần 2): Đọc kết quả từ đồ thị & Thảo luận (#1–#3)", "summary": "<b>EN:</b> Use the graph to check purchase combinations + Discuss the Ideas (#1–#3).<br><b>VI:</b> Dùng đồ thị kiểm tra các tổ hợp mua hàng và 3 câu Thảo luận củng cố bài 6.6.", "solution": "<b>Chốt bài 6.6:</b> Ba dạng phương trình (Slope-Intercept, Slope-Point, General Form) đều biểu diễn cùng một đường thẳng và có thể chuyển đổi qua lại linh hoạt."}, {"id": "66_e1", "bookPage": 384, "lesson": "6.6", "tab": "exercise", "level": "A", "shortLabel": "Line 1: Câu 4–16", "titleEn": "6.6 Exercises — Line 1 (p. 384, Questions 4–16, Level A–B)", "titleVi": "Bài tập 6.6 — Line 1 (Tr. 384, Câu 4–16, Mức A–B)", "summary": "<b>EN:</b> Identify equation forms (#4), find x- & y-intercepts (#5), convert to general form (#6), graph (#7–#11), find slope (#12–#15), coins (#16).<br><b>VI:</b> Nhận dạng phương trình (#4), tìm giao điểm trục (#5), đổi sang dạng tổng quát (#6), vẽ đồ thị (#7–#11), tìm độ dốc (#12–#15), bài toán tiền xu (#16).", "solution": "<b>Gợi ý Line 1 (#4–16):</b><br>• #5: Cho y = 0 tìm x-intercept; cho x = 0 tìm y-intercept.<br>• #6: Chuyển hết sang 1 vế, khử mẫu, đảm bảo A > 0.<br>• #12–#15: Đưa về y = mx + b hoặc dùng m = −A/B.<br>• #16: Loonie = $1, Toonie = $2 ⇒ l + 2t = tổng tiền."}, {"id": "66_e2", "bookPage": 385, "lesson": "6.6", "tab": "exercise", "level": "C", "shortLabel": "Line 2: Câu 17–28", "titleEn": "6.6 Exercises — Line 2 (p. 385, Questions 17–28, Level B–C)", "titleVi": "Bài tập 6.6 — Line 2 (Tr. 385, Câu 17–28, Mức B–C)", "summary": "<b>EN:</b> Graphing tech (#17), rewrite fractional equations (#18–#19), special cases A=0 or B=0 (#20), matching graphs (#21–#23), extend (#24–#28).<br><b>VI:</b> Đổi dạng có phân số (#18–#19), trường hợp đặc biệt A=0 hoặc B=0 (#20), ghép đồ thị (#21–#23), bài tập nâng cao (#24–#28).", "solution": "<b>Gợi ý Line 2 (#17–28):</b><br>• #20: Nếu A = 0 ⇒ By + C = 0 (đường nằm ngang); nếu B = 0 ⇒ Ax + C = 0 (đường thẳng đứng); nếu C = 0 ⇒ đi qua gốc tọa độ O(0,0).<br>• #22: Tính nhanh giao trục hoành (−C/A) và giao trục tung (−C/B) để ghép đúng đồ thị."}, {"id": "ch6_sg1", "bookPage": 386, "lesson": "Ch6-Test", "tab": "test", "level": "all", "shortLabel": "Study Guide 1", "titleEn": "Chapter 6 Study Guide — All 3 Forms of Linear Equations", "titleVi": "Tổng kết Chương 6 — Toàn bộ công thức & 3 dạng phương trình", "summary": "<b>EN:</b> Complete Chapter 6 reference: Slope, Parallel/Perpendicular, Slope-Intercept, Slope-Point, and General Form.<br><b>VI:</b> Bảng tổng hợp toàn bộ kiến thức Chương 6: Hệ số góc, Song song/Vuông góc và 3 dạng phương trình đường thẳng.", "solution": "<b>Ôn nhanh:</b> Nhắc học sinh 3 dạng: y = mx + b | y − y₁ = m(x − x₁) | Ax + By + C = 0."}, {"id": "ch6_sg2", "bookPage": 387, "lesson": "Ch6-Test", "tab": "test", "level": "all", "shortLabel": "Skills Summary", "titleEn": "Chapter 6 Skills Summary — Worked Examples", "titleVi": "Tổng kết Kỹ năng Chương 6 — Ví dụ mẫu từng dạng", "summary": "<b>EN:</b> Skills Summary table with worked examples for every skill in Chapter 6.<br><b>VI:</b> Bảng tổng hợp kỹ năng giải toán kèm ví dụ minh họa cho từng mục Chương 6.", "solution": "<b>Gợi ý dùng trên lớp:</b> Chiếu trang này trong 5 phút trước khi học sinh làm Review và Practice Test."}, {"id": "ch6_rev1", "bookPage": 388, "lesson": "Ch6-Test", "tab": "exercise", "level": "B", "shortLabel": "Review L1: #1–10", "titleEn": "Chapter 6 Review — Line 1 (p. 388, Questions 1–10: Lessons 6.1–6.3)", "titleVi": "Ôn tập Chương 6 — Line 1 (Tr. 388, Câu 1–10: Bài 6.1 – 6.3)", "summary": "<b>EN:</b> Review exercises covering 6.1 (slope), 6.2 (parallel/perpendicular), and 6.3 (investigating graphs).<br><b>VI:</b> Bài tập ôn tập Chương 6 phần 6.1 – 6.3 (Câu 1–10).", "solution": "<b>Gợi ý Review L1 (#1–10):</b><br>• #1–#5: Tính độ dốc trên lưới, từ 2 điểm và tốc độ đi bộ của Gabrielle.<br>• #6–#9: Kiểm tra m₁ = m₂ (song song) và m₁ · m₂ = −1 (vuông góc)."}, {"id": "ch6_rev2", "bookPage": 389, "lesson": "Ch6-Test", "tab": "exercise", "level": "B", "shortLabel": "Review L2: #11–18", "titleEn": "Chapter 6 Review — Line 2 (p. 389, Questions 11–18: Lessons 6.4–6.5)", "titleVi": "Ôn tập Chương 6 — Line 2 (Tr. 389, Câu 11–18: Bài 6.4 – 6.5)", "summary": "<b>EN:</b> Review exercises covering 6.4 (slope-intercept form) and 6.5 (slope-point form).<br><b>VI:</b> Bài tập ôn tập Chương 6 phần 6.4 – 6.5 (Câu 11–18).", "solution": "<b>Gợi ý Review L2 (#11–18):</b><br>• #11–#14: Đọc m, b, vẽ đồ thị và lập phương trình tài khoản ngân hàng của Mason.<br>• #15–#18: Viết phương trình song song/vuông góc và đọc phương trình từ đồ thị."}, {"id": "ch6_rev3", "bookPage": 390, "lesson": "Ch6-Test", "tab": "exercise", "level": "C", "shortLabel": "Review L3: #19–28", "titleEn": "Chapter 6 Review — Line 3 (p. 390, Questions 19–28: Lessons 6.5–6.6)", "titleVi": "Ôn tập Chương 6 — Line 3 (Tr. 390, Câu 19–28: Bài 6.5 – 6.6)", "summary": "<b>EN:</b> Review exercises covering 6.5 (two points) and 6.6 (general form, intercepts, word problems).<br><b>VI:</b> Bài tập ôn tập Chương 6 phần 6.5 – 6.6 (Câu 19–28).", "solution": "<b>Gợi ý Review L3 (#19–28):</b><br>• #19–#20: Tính m từ 2 điểm rồi viết phương trình.<br>• #21–#28: Chuyển về dạng tổng quát Ax + By + C = 0 (A nguyên dương), vẽ bằng giao điểm trục và lập phương trình bài toán thực tế."}, {"id": "ch6_pt", "bookPage": 391, "lesson": "Ch6-Test", "tab": "test", "level": "C", "shortLabel": "Practice Test Ch.6", "titleEn": "Chapter 6 Practice Test (p. 391, Questions 1–5)", "titleVi": "Đề kiểm tra thử Chương 6 (Tr. 391, Câu 1–5)", "summary": "<b>EN:</b> Full Chapter 6 Practice Test: slope & general form multiple choice (#1–#2), graphing (#3), writing equations (#4), graduation banquet (#5).<br><b>VI:</b> Đề kiểm tra thử đầy đủ Chương 6 gồm 5 câu tổng hợp (#1–#5).", "solution": "<b>Gợi ý giải Practice Test Ch.6:</b><br>• #1–#2: Kiểm tra dấu độ dốc và giao điểm trục để chọn đúng đường thẳng.<br>• #3: Dùng dạng phù hợp (giao trục hoặc điểm + độ dốc) để vẽ chính xác.<br>• #4–#5: Viết phương trình dạng thuận tiện nhất rồi đổi sang dạng đề yêu cầu."}];
@@ -231,9 +313,11 @@
 
     function hasSavedContent(itemId) {
       try {
-        const note = (localStorage.getItem(`${STORAGE_PREFIX}note_${itemId}`) || "").replace(/<[^>]*>/g, "").trim();
+        const rawNote = localStorage.getItem(`${STORAGE_PREFIX}note_${itemId}`) || "";
+        const note = rawNote.replace(/<[^>]*>/g, "").trim();
         const draw = localStorage.getItem(`${STORAGE_PREFIX}draw_${itemId}`);
-        return Boolean(note || draw);
+        const txt = localStorage.getItem(`${STORAGE_PREFIX}txt_${itemId}`);
+        return Boolean(note || rawNote.includes("math-chip") || draw || (txt && txt !== "[]"));
       } catch (_) {
         return false;
       }
@@ -241,7 +325,8 @@
 
     function hasSavedNote(itemId) {
       try {
-        return Boolean((localStorage.getItem(`${STORAGE_PREFIX}note_${itemId}`) || "").replace(/<[^>]*>/g, "").trim());
+        const rawNote = localStorage.getItem(`${STORAGE_PREFIX}note_${itemId}`) || "";
+        return Boolean(rawNote.replace(/<[^>]*>/g, "").trim() || rawNote.includes("math-chip"));
       } catch (_) {
         return false;
       }
@@ -448,7 +533,364 @@
       ctx.restore();
     }
 
-    // ==================== LESSON CARD INTERACTIVE CANVAS (POINT + RULER + HIGHLIGHT + TEXT) ====================
+    // ==================== MATHTYPE STUDIO & KATEX HELPERS ====================
+    const MT_PALETTES = {
+      struct: [
+        { label: "a/b", title: "Phân số", tpl: "\\frac{□}{□}" },
+        { label: "xⁿ", title: "Lũy thừa / Số mũ", tpl: "x^{□}" },
+        { label: "xₙ", title: "Chỉ số dưới", tpl: "x_{□}" },
+        { label: "√□", title: "Căn bậc hai", tpl: "\\sqrt{□}" },
+        { label: "ⁿ√□", title: "Căn bậc n", tpl: "\\sqrt[n]{□}" },
+        { label: "|x|", title: "Giá trị tuyệt đối", tpl: "\\left| □ \\right|" },
+        { label: "( )", title: "Ngoặc lớn tự co giãn", tpl: "\\left( □ \\right)" },
+        { label: "{ hệ", title: "Hệ 2 phương trình", tpl: "\\begin{cases} □ \\\\ □ \\end{cases}" },
+        { label: "{x | …}", title: "Tập hợp (Set-builder)", tpl: "\\{ x \\mid □,\\; x \\in \\mathbb{R} \\}" },
+        { label: "f(x)", title: "Ký hiệu hàm số", tpl: "f(x) = □" }
+      ],
+      math10: [
+        { label: "y = mx + b", title: "Dạng hệ số góc – tung độ gốc", tpl: "y = mx + b" },
+        { label: "m = Δy/Δx", title: "Công thức hệ số góc / Rate of Change", tpl: "m = \\frac{y_2 - y_1}{x_2 - x_1}" },
+        { label: "Điểm–độ dốc", title: "Phương trình dạng điểm – độ dốc", tpl: "y - y_1 = m(x - x_1)" },
+        { label: "Ax + By = C", title: "Phương trình tổng quát", tpl: "Ax + By = C" },
+        { label: "m₁·m₂ = -1", title: "Hai đường vuông góc", tpl: "m_1 \\cdot m_2 = -1" },
+        { label: "m₁ = m₂", title: "Hai đường song song", tpl: "m_1 = m_2 \\; (b_1 \\ne b_2)" },
+        { label: "Khoảng cách", title: "Khoảng cách giữa 2 điểm", tpl: "d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}" },
+        { label: "Trung điểm", title: "Tọa độ trung điểm", tpl: "M\\left(\\frac{x_1 + x_2}{2},\\; \\frac{y_1 + y_2}{2}\\right)" },
+        { label: "Domain ℝ", title: "Tập xác định ℝ", tpl: "\\text{Domain: } \\{ x \\mid x \\in \\mathbb{R} \\}" },
+        { label: "Range ≤", title: "Tập giá trị", tpl: "\\text{Range: } \\{ y \\mid □ \\le y \\le □,\\; y \\in \\mathbb{R} \\}" }
+      ],
+      symbol: [
+        { label: "≤", title: "Nhỏ hơn hoặc bằng", tpl: "\\le " },
+        { label: "≥", title: "Lớn hơn hoặc bằng", tpl: "\\ge " },
+        { label: "≠", title: "Khác", tpl: "\\ne " },
+        { label: "≈", title: "Xấp xỉ", tpl: "\\approx " },
+        { label: "±", title: "Cộng trừ", tpl: "\\pm " },
+        { label: "·", title: "Nhân (chấm)", tpl: "\\cdot " },
+        { label: "×", title: "Nhân", tpl: "\\times " },
+        { label: "÷", title: "Chia", tpl: "\\div " },
+        { label: "∈", title: "Thuộc", tpl: "\\in " },
+        { label: "∉", title: "Không thuộc", tpl: "\\notin " },
+        { label: "⊂", title: "Tập con", tpl: "\\subset " },
+        { label: "∅", title: "Tập rỗng", tpl: "\\emptyset " },
+        { label: "ℝ", title: "Tập số thực", tpl: "\\mathbb{R}" },
+        { label: "ℤ", title: "Tập số nguyên", tpl: "\\mathbb{Z}" },
+        { label: "ℕ", title: "Tập số tự nhiên", tpl: "\\mathbb{N}" },
+        { label: "⇒", title: "Suy ra", tpl: "\\Rightarrow " },
+        { label: "⇔", title: "Tương đương", tpl: "\\Leftrightarrow " },
+        { label: "Δ", title: "Delta", tpl: "\\Delta " },
+        { label: "∞", title: "Vô cực", tpl: "\\infty" },
+        { label: "°", title: "Độ", tpl: "^\\circ" },
+        { label: "⊥", title: "Vuông góc", tpl: "\\perp " },
+        { label: "∥", title: "Song song", tpl: "\\parallel " },
+        { label: "∠", title: "Góc", tpl: "\\angle " },
+        { label: "AB⃗", title: "Vectơ", tpl: "\\overrightarrow{AB}" }
+      ]
+    };
+
+    const QUICK_NOTE_SYMBOLS = [
+      { label: "≤", val: "≤" }, { label: "≥", val: "≥" }, { label: "≠", val: "≠" },
+      { label: "≈", val: "≈" }, { label: "±", val: "±" }, { label: "·", val: "·" },
+      { label: "∈", val: "∈" }, { label: "∉", val: "∉" }, { label: "ℝ", val: "ℝ" },
+      { label: "∅", val: "∅" }, { label: "⇒", val: "⇒" }, { label: "⇔", val: "⇔" },
+      { label: "Δ", val: "Δ" }, { label: "√", val: "√" }, { label: "∞", val: "∞" },
+      { label: "°", val: "°" }, { label: "⊥", val: "⊥" }, { label: "∥", val: "∥" }
+    ];
+
+    function renderKatexInto(el, latex, displayMode = false, color = "") {
+      const clean = (latex || "").trim();
+      if (!clean) {
+        el.innerHTML = `<span class="text-xs text-slate-400 italic">Nhập hoặc chọn mẫu công thức ở trên...</span>`;
+        return;
+      }
+      if (color) el.style.color = color;
+      if (window.katex && typeof window.katex.render === "function") {
+        try {
+          window.katex.render(clean, el, { displayMode, throwOnError: false, strict: false });
+          return;
+        } catch (_) {}
+      }
+      el.textContent = clean;
+    }
+
+    function refreshAllKatexNodes() {
+      document.querySelectorAll(".math-chip[data-latex]").forEach(el => {
+        renderKatexInto(el, el.dataset.latex, false);
+      });
+      document.querySelectorAll(".img-math-render[data-latex]").forEach(el => {
+        renderKatexInto(el, el.dataset.latex, false, el.dataset.color || "");
+      });
+    }
+    window.addEventListener("load", refreshAllKatexNodes);
+
+    const mtState = {
+      cat: "struct",
+      color: PEN_COLORS[0].hex,
+      showColor: false,
+      onConfirm: null
+    };
+
+    function renderMtPalette() {
+      document.querySelectorAll(".mt-cat-btn").forEach(btn => {
+        const act = btn.dataset.mtCat === mtState.cat;
+        btn.className = `mt-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${act ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`;
+      });
+      const box = document.getElementById("mtPalette");
+      const items = MT_PALETTES[mtState.cat] || [];
+      box.innerHTML = items.map((it, i) => `
+        <button type="button" data-mt-idx="${i}" title="${it.title}" class="mt-tpl-btn px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700 text-xs font-semibold text-slate-700 cursor-pointer transition shadow-2xs">${it.label}</button>
+      `).join("");
+      box.querySelectorAll(".mt-tpl-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = items[Number(btn.dataset.mtIdx)];
+          if (item) insertMtTemplate(item.tpl);
+        });
+      });
+    }
+
+    function renderMtPreview() {
+      const val = document.getElementById("mtInput").value;
+      const prev = document.getElementById("mtPreview");
+      prev.style.color = mtState.showColor ? mtState.color : "#0F172A";
+      renderKatexInto(prev, val, true, mtState.showColor ? mtState.color : "");
+    }
+
+    function insertMtTemplate(tpl) {
+      const inp = document.getElementById("mtInput");
+      const start = inp.selectionStart ?? inp.value.length;
+      const end = inp.selectionEnd ?? inp.value.length;
+      const selected = inp.value.slice(start, end);
+      let finalTpl = tpl;
+      if (selected && tpl.includes("□")) {
+        finalTpl = tpl.replace("□", selected);
+      }
+      inp.value = inp.value.slice(0, start) + finalTpl + inp.value.slice(end);
+      inp.focus();
+      const slotPos = finalTpl.indexOf("□");
+      if (slotPos !== -1) {
+        inp.setSelectionRange(start + slotPos, start + slotPos + 1);
+      } else {
+        const caret = start + finalTpl.length;
+        inp.setSelectionRange(caret, caret);
+      }
+      renderMtPreview();
+    }
+
+    function selectNextMtSlot() {
+      const inp = document.getElementById("mtInput");
+      const cur = inp.selectionEnd ?? 0;
+      let idx = inp.value.indexOf("□", cur);
+      if (idx === -1) idx = inp.value.indexOf("□");
+      inp.focus();
+      if (idx !== -1) {
+        inp.setSelectionRange(idx, idx + 1);
+      }
+    }
+
+    function openMathTypeModal({ initialLatex = "", color = PEN_COLORS[0].hex, showColor = false, onConfirm }) {
+      mtState.onConfirm = onConfirm;
+      mtState.color = color || PEN_COLORS[0].hex;
+      mtState.showColor = showColor;
+
+      const colorRow = document.getElementById("mtColorRow");
+      colorRow.classList.toggle("hidden", !showColor);
+      if (showColor) {
+        const mtCols = document.getElementById("mtColors");
+        mtCols.innerHTML = PEN_COLORS.map(c => `
+          <button type="button" data-hex="${c.hex}" title="${c.name}" class="mt-col-btn w-4 h-4 rounded-full cursor-pointer transition ${c.hex === mtState.color ? 'ring-2 ring-offset-1 ring-slate-800' : 'hover:scale-110'}" style="background:${c.hex}"></button>
+        `).join("");
+        mtCols.querySelectorAll(".mt-col-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            mtState.color = btn.dataset.hex;
+            mtCols.querySelectorAll(".mt-col-btn").forEach(x => {
+              x.classList.toggle("ring-2", x === btn);
+              x.classList.toggle("ring-offset-1", x === btn);
+              x.classList.toggle("ring-slate-800", x === btn);
+            });
+            renderMtPreview();
+          });
+        });
+      }
+
+      const inp = document.getElementById("mtInput");
+      inp.value = initialLatex;
+      renderMtPalette();
+      renderMtPreview();
+      document.getElementById("mathTypeModal").classList.remove("hidden");
+      setTimeout(() => {
+        inp.focus();
+        if (initialLatex) inp.setSelectionRange(initialLatex.length, initialLatex.length);
+      }, 20);
+    }
+
+    function closeMathTypeModal() {
+      document.getElementById("mathTypeModal").classList.add("hidden");
+      mtState.onConfirm = null;
+    }
+
+    (function wireMathTypeModal() {
+      document.querySelectorAll(".mt-cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          mtState.cat = btn.dataset.mtCat;
+          renderMtPalette();
+        });
+      });
+      const inp = document.getElementById("mtInput");
+      inp.addEventListener("input", renderMtPreview);
+      inp.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("mtInsertBtn").click();
+        } else if (e.key === "Tab") {
+          if (inp.value.includes("□")) {
+            e.preventDefault();
+            selectNextMtSlot();
+          }
+        }
+      });
+      document.getElementById("mtNextSlotBtn").addEventListener("click", selectNextMtSlot);
+      document.getElementById("mtClearInputBtn").addEventListener("click", () => {
+        inp.value = "";
+        inp.focus();
+        renderMtPreview();
+      });
+      document.getElementById("mtCloseBtn").addEventListener("click", closeMathTypeModal);
+      document.getElementById("mtCancelBtn").addEventListener("click", closeMathTypeModal);
+      document.getElementById("mathTypeModal").addEventListener("click", (e) => {
+        if (e.target.id === "mathTypeModal") closeMathTypeModal();
+      });
+      document.getElementById("mtInsertBtn").addEventListener("click", () => {
+        const latex = inp.value.trim();
+        if (!latex) { inp.focus(); return; }
+        const cb = mtState.onConfirm;
+        closeMathTypeModal();
+        if (cb) cb(latex, mtState.color);
+      });
+    })();
+
+    // Shared draggable Text & MathType overlay manager (Lesson Image & Whiteboard)
+    function createOverlayController({ textLayer, storageKey, getColor }) {
+      function saveOverlays() {
+        if (!storageKey) return;
+        const arr = [];
+        textLayer.querySelectorAll("[data-overlay-type]").forEach(b => {
+          const type = b.dataset.overlayType;
+          const x = parseFloat(b.style.left);
+          const y = parseFloat(b.style.top);
+          if (type === "math") {
+            const latex = (b.dataset.latex || "").trim();
+            if (latex) arr.push({ type: "math", x, y, latex, color: b.dataset.color || "" });
+          } else {
+            const txt = b.querySelector(".img-text-input").innerText.trim();
+            if (txt) arr.push({ type: "text", x, y, text: txt, color: b.dataset.color || "" });
+          }
+        });
+        try { localStorage.setItem(storageKey, JSON.stringify(arr)); } catch (_) {}
+      }
+
+      function attachDrag(box, handle) {
+        handle.addEventListener("pointerdown", (ev) => {
+          ev.stopPropagation();
+          const rect = box.getBoundingClientRect();
+          const parentRect = textLayer.getBoundingClientRect();
+          const offX = ev.clientX - rect.left;
+          const offY = ev.clientY - rect.top;
+          const onMove = (m) => {
+            const nx = ((m.clientX - parentRect.left - offX) / parentRect.width) * 100;
+            const ny = ((m.clientY - parentRect.top - offY) / parentRect.height) * 100;
+            box.style.left = `${Math.max(0, Math.min(88, nx))}%`;
+            box.style.top = `${Math.max(0, Math.min(90, ny))}%`;
+          };
+          const onUp = () => {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+            saveOverlays();
+          };
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp);
+        });
+      }
+
+      function addTextBox(xPct, yPct, initialText = "", autoFocus = false, color = "") {
+        const box = document.createElement("div");
+        const useColor = color || (getColor ? getColor() : "#BE123C");
+        box.dataset.overlayType = "text";
+        box.dataset.color = useColor;
+        box.className = "img-text-note absolute flex items-start gap-1 rounded-md px-1 py-0.5 text-sm sm:text-base font-extrabold pointer-events-auto";
+        box.style.left = `${Math.max(1, Math.min(82, xPct))}%`;
+        box.style.top = `${Math.max(1, Math.min(88, yPct))}%`;
+        box.style.maxWidth = "75%";
+        box.innerHTML = `<span class="drag-handle note-ctrl cursor-move text-amber-600 select-none text-[11px] leading-5" title="Kéo di chuyển">⋮⋮</span><span contenteditable="true" class="img-text-input outline-none min-w-[54px] font-extrabold whitespace-pre-wrap leading-snug" data-placeholder="Nhập chữ..."></span><button type="button" class="del-txt-btn note-ctrl text-rose-500 hover:text-rose-700 font-black text-xs leading-5 px-0.5 cursor-pointer" title="Xóa ô chữ">×</button>`;
+        const inp = box.querySelector(".img-text-input");
+        inp.style.color = useColor;
+        inp.innerText = initialText;
+        inp.addEventListener("input", saveOverlays);
+        inp.addEventListener("blur", () => { if (!inp.innerText.trim()) box.remove(); saveOverlays(); });
+        box.querySelector(".del-txt-btn").addEventListener("click", (ev) => { ev.stopPropagation(); box.remove(); saveOverlays(); });
+        attachDrag(box, box.querySelector(".drag-handle"));
+        textLayer.appendChild(box);
+        if (autoFocus) setTimeout(() => inp.focus(), 10);
+      }
+
+      function addMathBox(xPct, yPct, latex, color = "") {
+        const useColor = color || (getColor ? getColor() : "#0F172A");
+        const box = document.createElement("div");
+        box.dataset.overlayType = "math";
+        box.dataset.latex = latex;
+        box.dataset.color = useColor;
+        box.className = "img-math-note absolute flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 pointer-events-auto cursor-pointer select-none";
+        box.style.left = `${Math.max(1, Math.min(80, xPct))}%`;
+        box.style.top = `${Math.max(1, Math.min(86, yPct))}%`;
+        box.title = "Kéo để di chuyển · Nhấp đúp để sửa công thức";
+        box.innerHTML = `<span class="drag-handle note-ctrl cursor-move text-indigo-400 text-[11px]" title="Kéo di chuyển">⋮⋮</span><span class="img-math-render text-sm sm:text-base font-semibold"></span><button type="button" class="del-txt-btn note-ctrl text-rose-500 hover:text-rose-700 font-black text-xs px-0.5 cursor-pointer" title="Xóa công thức">×</button>`;
+        const renderEl = box.querySelector(".img-math-render");
+        renderEl.dataset.latex = latex;
+        renderEl.dataset.color = useColor;
+        renderKatexInto(renderEl, latex, false, useColor);
+
+        box.querySelector(".del-txt-btn").addEventListener("click", (ev) => { ev.stopPropagation(); box.remove(); saveOverlays(); });
+        box.addEventListener("dblclick", (ev) => {
+          ev.stopPropagation();
+          openMathTypeModal({
+            initialLatex: box.dataset.latex,
+            color: box.dataset.color,
+            showColor: true,
+            onConfirm: (newLatex, newColor) => {
+              box.dataset.latex = newLatex;
+              box.dataset.color = newColor;
+              renderEl.dataset.latex = newLatex;
+              renderEl.dataset.color = newColor;
+              renderKatexInto(renderEl, newLatex, false, newColor);
+              saveOverlays();
+            }
+          });
+        });
+        attachDrag(box, box.querySelector(".drag-handle"));
+        attachDrag(box, renderEl);
+        textLayer.appendChild(box);
+        saveOverlays();
+      }
+
+      function loadOverlays() {
+        if (!storageKey) return;
+        try {
+          JSON.parse(localStorage.getItem(storageKey) || "[]").forEach(item => {
+            if (item.type === "math") addMathBox(item.x, item.y, item.latex, item.color);
+            else addTextBox(item.x, item.y, item.text, false, item.color);
+          });
+        } catch (_) {}
+      }
+
+      function clearOverlays() {
+        textLayer.innerHTML = "";
+        if (storageKey) {
+          try { localStorage.removeItem(storageKey); } catch (_) {}
+        }
+      }
+
+      return { addTextBox, addMathBox, loadOverlays, clearOverlays, saveOverlays };
+    }
+
+    // ==================== LESSON CARD INTERACTIVE CANVAS (POINT + RULER + HIGHLIGHT + TEXT + MATH) ====================
     function setupInteractiveCard(card, itemId) {
       const img = card.querySelector(".tb-img");
       const canvas = card.querySelector(".draw-canvas");
@@ -507,56 +949,13 @@
       else img.addEventListener("load", syncCanvasSize);
       window.addEventListener("resize", syncCanvasSize, { passive: true });
 
-      // Text overlay helpers
-      function saveTexts() {
-        const arr = [];
-        textLayer.querySelectorAll(".img-text-note").forEach(b => {
-          const txt = b.querySelector(".img-text-input").innerText.trim();
-          if (txt) arr.push({ x: parseFloat(b.style.left), y: parseFloat(b.style.top), text: txt });
-        });
-        try { localStorage.setItem(textKey, JSON.stringify(arr)); } catch (_) {}
-      }
-
-      function addTextBox(xPct, yPct, initialText = "", autoFocus = false) {
-        const box = document.createElement("div");
-        box.className = "img-text-note absolute flex items-start gap-1 rounded-md px-1 py-0.5 text-sm sm:text-base font-extrabold text-rose-700 pointer-events-auto";
-        box.style.left = `${Math.max(1, Math.min(82, xPct))}%`;
-        box.style.top = `${Math.max(1, Math.min(88, yPct))}%`;
-        box.style.maxWidth = "75%";
-        box.innerHTML = `<span class="drag-handle note-ctrl cursor-move text-amber-600 select-none text-[11px] leading-5" title="Kéo di chuyển">⋮⋮</span><span contenteditable="true" class="img-text-input outline-none min-w-[54px] text-rose-700 font-extrabold whitespace-pre-wrap leading-snug" data-placeholder="Nhập chữ..."></span><button type="button" class="del-txt-btn note-ctrl text-rose-500 hover:text-rose-700 font-black text-xs leading-5 px-0.5 cursor-pointer" title="Xóa ô chữ">×</button>`;
-        const inp = box.querySelector(".img-text-input");
-        inp.innerText = initialText;
-        inp.addEventListener("input", saveTexts);
-        inp.addEventListener("blur", () => { if (!inp.innerText.trim()) box.remove(); saveTexts(); });
-        box.querySelector(".del-txt-btn").addEventListener("click", (ev) => { ev.stopPropagation(); box.remove(); saveTexts(); });
-        const handle = box.querySelector(".drag-handle");
-        handle.addEventListener("pointerdown", (ev) => {
-          ev.stopPropagation();
-          const rect = box.getBoundingClientRect();
-          const parentRect = textLayer.getBoundingClientRect();
-          const offX = ev.clientX - rect.left;
-          const offY = ev.clientY - rect.top;
-          const onMove = (m) => {
-            const nx = ((m.clientX - parentRect.left - offX) / parentRect.width) * 100;
-            const ny = ((m.clientY - parentRect.top - offY) / parentRect.height) * 100;
-            box.style.left = `${Math.max(0, Math.min(86, nx))}%`;
-            box.style.top = `${Math.max(0, Math.min(90, ny))}%`;
-          };
-          const onUp = () => {
-            window.removeEventListener("pointermove", onMove);
-            window.removeEventListener("pointerup", onUp);
-            saveTexts();
-          };
-          window.addEventListener("pointermove", onMove);
-          window.addEventListener("pointerup", onUp);
-        });
-        textLayer.appendChild(box);
-        if (autoFocus) setTimeout(() => inp.focus(), 10);
-      }
-
-      try {
-        JSON.parse(localStorage.getItem(textKey) || "[]").forEach(t => addTextBox(t.x, t.y, t.text, false));
-      } catch (_) {}
+      // Text & MathType overlay helpers
+      const overlays = createOverlayController({
+        textLayer,
+        storageKey: textKey,
+        getColor: () => activeColor
+      });
+      overlays.loadOverlays();
 
       function getPos(e) {
         const r = canvas.getBoundingClientRect();
@@ -581,7 +980,20 @@
         const raw = getPos(e);
 
         if (activeTool === "text") {
-          addTextBox((raw.x / canvas.width) * 100, (raw.y / canvas.height) * 100, "", true);
+          overlays.addTextBox((raw.x / canvas.width) * 100, (raw.y / canvas.height) * 100, "", true);
+          return;
+        }
+
+        if (activeTool === "math") {
+          const xPct = (raw.x / canvas.width) * 100;
+          const yPct = (raw.y / canvas.height) * 100;
+          openMathTypeModal({
+            color: activeColor,
+            showColor: true,
+            onConfirm: (latex, chosenColor) => {
+              overlays.addMathBox(xPct, yPct, latex, chosenColor);
+            }
+          });
           return;
         }
 
@@ -688,7 +1100,8 @@
         pen: "Bút vẽ",
         hl: "Tô sáng",
         rect_hl: "Khung chữ nhật",
-        text: "Chèn chữ"
+        text: "Chèn chữ",
+        math: "Chèn công thức (click lên hình)"
       };
 
       function refreshToolUI() {
@@ -739,8 +1152,8 @@
             pushUndo();
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             placedPoints = [];
-            textLayer.innerHTML = "";
-            try { localStorage.removeItem(drawKey); localStorage.removeItem(ptsKey); localStorage.removeItem(textKey); } catch (_) {}
+            overlays.clearOverlays();
+            try { localStorage.removeItem(drawKey); localStorage.removeItem(ptsKey); } catch (_) {}
             return;
           }
           activeTool = activeTool === t ? "none" : t;
@@ -767,35 +1180,144 @@
         extCb.addEventListener("change", () => { extendRuler = extCb.checked; });
       }
 
-      // Rich-text teacher note
+      // Rich-text & MathType teacher note
       const noteEl = card.querySelector(".note-editor");
       const noteDot = card.querySelector(".note-tab-dot");
+      const symStrip = card.querySelector(".note-sym-strip");
+      const symToggleBtn = card.querySelector(".note-sym-toggle");
       const savedNote = localStorage.getItem(noteKey);
       if (savedNote) noteEl.innerHTML = savedNote;
+
+      function saveNoteHtml() {
+        try { localStorage.setItem(noteKey, noteEl.innerHTML); } catch (_) {}
+        updateNoteDot();
+      }
+
+      function createNoteMathChip(latex) {
+        const chip = document.createElement("span");
+        chip.className = "math-chip";
+        chip.setAttribute("contenteditable", "false");
+        chip.dataset.latex = latex;
+        chip.title = "Nhấp đúp để sửa công thức";
+        renderKatexInto(chip, latex, false);
+        return chip;
+      }
+
+      // Upgrade any saved math chips on load
+      noteEl.querySelectorAll(".math-chip[data-latex]").forEach(ch => {
+        ch.setAttribute("contenteditable", "false");
+        renderKatexInto(ch, ch.dataset.latex, false);
+      });
+
       function updateNoteDot() {
         if (!noteDot) return;
-        const hasTxt = Boolean(noteEl.innerText.trim());
+        const hasTxt = Boolean(noteEl.innerText.trim() || noteEl.querySelector(".math-chip"));
         noteDot.classList.toggle("hidden", !hasTxt);
       }
       updateNoteDot();
-      noteEl.addEventListener("input", () => {
-        try { localStorage.setItem(noteKey, noteEl.innerHTML); } catch (_) {}
-        updateNoteDot();
+      noteEl.addEventListener("input", saveNoteHtml);
+
+      // Double-click any math chip inside note to edit in MathType
+      noteEl.addEventListener("dblclick", (e) => {
+        const chip = e.target.closest(".math-chip[data-latex]");
+        if (!chip) return;
+        e.preventDefault();
+        openMathTypeModal({
+          initialLatex: chip.dataset.latex || "",
+          showColor: false,
+          onConfirm: (newLatex) => {
+            chip.dataset.latex = newLatex;
+            renderKatexInto(chip, newLatex, false);
+            saveNoteHtml();
+          }
+        });
       });
+
+      let savedRange = null;
+      function captureSelectionInNote() {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && noteEl.contains(sel.anchorNode)) {
+          savedRange = sel.getRangeAt(0).cloneRange();
+        }
+      }
+      noteEl.addEventListener("keyup", captureSelectionInNote);
+      noteEl.addEventListener("mouseup", captureSelectionInNote);
+
+      function insertNodeAtNoteCursor(node) {
+        noteEl.focus();
+        const sel = window.getSelection();
+        let range = savedRange;
+        if (!range || !noteEl.contains(range.commonAncestorContainer)) {
+          range = document.createRange();
+          range.selectNodeContents(noteEl);
+          range.collapse(false);
+        }
+        range.deleteContents();
+        range.insertNode(node);
+        const space = document.createTextNode("\u00A0");
+        node.after(space);
+        const after = document.createRange();
+        after.setStartAfter(space);
+        after.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(after);
+        savedRange = after.cloneRange();
+        saveNoteHtml();
+      }
+
       card.querySelectorAll(".fmt-btn").forEach(fb => {
-        fb.addEventListener("mousedown", (e) => e.preventDefault());
+        fb.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          captureSelectionInNote();
+        });
         fb.addEventListener("click", () => {
-          noteEl.focus();
           const cmd = fb.dataset.cmd;
+          if (cmd === "mathtype") {
+            openMathTypeModal({
+              showColor: false,
+              onConfirm: (latex) => {
+                insertNodeAtNoteCursor(createNoteMathChip(latex));
+              }
+            });
+            return;
+          }
+          if (cmd === "toggle-syms") {
+            if (symStrip) {
+              const hidden = symStrip.classList.toggle("hidden");
+              if (symToggleBtn) symToggleBtn.classList.toggle("bg-indigo-50", !hidden);
+              if (symToggleBtn) symToggleBtn.classList.toggle("text-indigo-700", !hidden);
+            }
+            return;
+          }
+          noteEl.focus();
           if (cmd === "bold") document.execCommand("bold");
+          else if (cmd === "sup") document.execCommand("superscript");
+          else if (cmd === "sub") document.execCommand("subscript");
           else if (cmd === "hilite-yellow") document.execCommand("hiliteColor", false, "#FEF08A");
           else if (cmd === "hilite-pink") document.execCommand("hiliteColor", false, "#FBCFE8");
           else if (cmd === "color-red") document.execCommand("foreColor", false, "#DC2626");
           else if (cmd === "clear-note") { noteEl.innerHTML = ""; localStorage.removeItem(noteKey); }
-          try { localStorage.setItem(noteKey, noteEl.innerHTML); } catch (_) {}
-          updateNoteDot();
+          saveNoteHtml();
         });
       });
+
+      // Quick symbol strip inside Note tab
+      if (symStrip) {
+        symStrip.innerHTML = QUICK_NOTE_SYMBOLS.map(s => `
+          <button type="button" data-sym="${s.val}" class="note-sym-btn px-2 py-1 rounded-md bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs font-semibold text-slate-700 cursor-pointer transition">${s.label}</button>
+        `).join("");
+        symStrip.querySelectorAll(".note-sym-btn").forEach(sb => {
+          sb.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            captureSelectionInNote();
+          });
+          sb.addEventListener("click", () => {
+            noteEl.focus();
+            document.execCommand("insertText", false, sb.dataset.sym);
+            saveNoteHtml();
+          });
+        });
+      }
     }
 
     // ==================== LESSON PAGE RENDER ====================
@@ -878,6 +1400,7 @@
                   <button type="button" data-tool="hl" class="tool-btn px-2 py-1 rounded-lg text-xs font-medium cursor-pointer transition" title="Tô sáng vàng">Tô sáng</button>
                   <button type="button" data-tool="rect_hl" class="tool-btn px-2 py-1 rounded-lg text-xs font-medium cursor-pointer transition" title="Khoanh khung chữ nhật">Khung</button>
                   <button type="button" data-tool="text" class="tool-btn px-2 py-1 rounded-lg text-xs font-medium cursor-pointer transition" title="Click để chèn chữ">Chữ</button>
+                  <button type="button" data-tool="math" class="tool-btn px-2 py-1 rounded-lg text-xs font-medium cursor-pointer transition" title="Click lên hình để chèn công thức MathType">∑ Công thức</button>
                 </div>
 
                 <div class="flex items-center gap-2 ml-auto">
@@ -928,16 +1451,23 @@
 
               <!-- Tab 3: Teacher / Student Note -->
               <div data-panel-pane="note" class="panel-pane hidden p-3.5 flex flex-col">
-                <div class="flex items-center justify-between gap-1 pb-2 mb-2 border-b border-slate-100">
-                  <div class="flex items-center gap-1">
+                <div class="flex flex-wrap items-center justify-between gap-1 pb-2 mb-2 border-b border-slate-100">
+                  <div class="flex flex-wrap items-center gap-1">
                     <button type="button" data-cmd="bold" class="fmt-btn w-7 h-7 rounded-md hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer" title="In đậm">B</button>
-                    <button type="button" data-cmd="hilite-yellow" class="fmt-btn px-2 h-7 rounded-md hover:bg-yellow-100 text-[11px] font-medium text-slate-700 cursor-pointer flex items-center gap-1" title="Tô nền vàng"><span class="w-2.5 h-2.5 rounded-full bg-yellow-300 border border-yellow-400"></span>Vàng</button>
-                    <button type="button" data-cmd="hilite-pink" class="fmt-btn px-2 h-7 rounded-md hover:bg-rose-100 text-[11px] font-medium text-slate-700 cursor-pointer flex items-center gap-1" title="Tô nền hồng"><span class="w-2.5 h-2.5 rounded-full bg-rose-300 border border-rose-400"></span>Hồng</button>
-                    <button type="button" data-cmd="color-red" class="fmt-btn px-2 h-7 rounded-md hover:bg-rose-50 text-[11px] font-bold text-rose-600 cursor-pointer" title="Chữ đỏ">A</button>
+                    <button type="button" data-cmd="sup" class="fmt-btn px-1.5 h-7 rounded-md hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer" title="Số mũ (Superscript)">x²</button>
+                    <button type="button" data-cmd="sub" class="fmt-btn px-1.5 h-7 rounded-md hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer" title="Chỉ số dưới (Subscript)">x₂</button>
+                    <span class="w-px h-4 bg-slate-200 mx-0.5"></span>
+                    <button type="button" data-cmd="mathtype" class="fmt-btn px-2 h-7 rounded-md bg-indigo-50 hover:bg-indigo-100 text-[11px] font-semibold text-indigo-700 cursor-pointer flex items-center gap-1" title="Mở trình soạn thảo MathType">∑ MathType</button>
+                    <button type="button" data-cmd="toggle-syms" class="fmt-btn note-sym-toggle px-2 h-7 rounded-md hover:bg-slate-100 text-[11px] font-semibold text-slate-600 cursor-pointer" title="Hiện / Ẩn ký hiệu toán nhanh">Ω Ký hiệu</button>
+                    <span class="w-px h-4 bg-slate-200 mx-0.5"></span>
+                    <button type="button" data-cmd="hilite-yellow" class="fmt-btn w-6 h-7 rounded-md hover:bg-yellow-100 cursor-pointer flex items-center justify-center" title="Tô nền vàng"><span class="w-3 h-3 rounded-full bg-yellow-300 border border-yellow-400"></span></button>
+                    <button type="button" data-cmd="hilite-pink" class="fmt-btn w-6 h-7 rounded-md hover:bg-rose-100 cursor-pointer flex items-center justify-center" title="Tô nền hồng"><span class="w-3 h-3 rounded-full bg-rose-300 border border-rose-400"></span></button>
+                    <button type="button" data-cmd="color-red" class="fmt-btn w-6 h-7 rounded-md hover:bg-rose-50 text-xs font-bold text-rose-600 cursor-pointer" title="Chữ đỏ">A</button>
                   </div>
                   <button type="button" data-cmd="clear-note" class="fmt-btn px-2 py-1 rounded-md hover:bg-rose-50 text-[11px] font-medium text-slate-400 hover:text-rose-600 cursor-pointer">Xóa</button>
                 </div>
-                <div contenteditable="true" class="note-editor min-h-[260px] max-h-[58vh] overflow-y-auto custom-scroll text-sm leading-relaxed p-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-200/70 focus:border-indigo-300 transition" data-placeholder="Viết lời giảng, công thức hoặc lưu ý cho bài này..."></div>
+                <div class="note-sym-strip hidden mb-2 p-1.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap gap-1"></div>
+                <div contenteditable="true" class="note-editor min-h-[260px] max-h-[58vh] overflow-y-auto custom-scroll text-sm leading-relaxed p-2.5 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-200/70 focus:border-indigo-300 transition" data-placeholder="Viết lời giảng, bấm ∑ MathType hoặc Ω Ký hiệu để chèn công thức toán..."></div>
               </div>
             </div>
           </div>
@@ -1208,8 +1738,16 @@
       drawCanvas.width = wb.W; drawCanvas.height = wb.H;
       const ctx = drawCanvas.getContext("2d");
 
-      // Load saved drawing
+      // Load saved drawing & text/math overlays
       const wbSaveKey = `${STORAGE_PREFIX}wb_canvas_v1`;
+      const wbTextKey = `${STORAGE_PREFIX}wb_texts_v1`;
+      const wbOverlays = createOverlayController({
+        textLayer,
+        storageKey: wbTextKey,
+        getColor: () => wb.color
+      });
+      wbOverlays.loadOverlays();
+
       const saved = localStorage.getItem(wbSaveKey);
       if (saved) {
         const im = new Image();
@@ -1253,38 +1791,22 @@
         return { x: raw.x, y: raw.y, mx: Math.round(mx * 10) / 10, my: Math.round(my * 10) / 10, snapped: false };
       }
 
-      function addWbText(xPct, yPct) {
-        const box = document.createElement("div");
-        box.className = "img-text-note absolute flex items-start gap-1 rounded-md px-1 py-0.5 text-sm sm:text-base font-extrabold pointer-events-auto";
-        box.style.left = `${Math.max(1, Math.min(82, xPct))}%`;
-        box.style.top = `${Math.max(1, Math.min(88, yPct))}%`;
-        box.style.color = wb.color;
-        box.innerHTML = `<span class="drag-handle note-ctrl cursor-move text-amber-600 select-none text-[11px] leading-5">⋮⋮</span><span contenteditable="true" class="img-text-input outline-none min-w-[54px] font-extrabold whitespace-pre-wrap leading-snug" data-placeholder="Nhập chữ..."></span><button type="button" class="del-txt-btn note-ctrl text-rose-500 hover:text-rose-700 font-black text-xs leading-5 px-0.5 cursor-pointer">×</button>`;
-        const inp = box.querySelector(".img-text-input");
-        inp.style.color = wb.color;
-        inp.addEventListener("blur", () => { if (!inp.innerText.trim()) box.remove(); });
-        box.querySelector(".del-txt-btn").addEventListener("click", (ev) => { ev.stopPropagation(); box.remove(); });
-        box.querySelector(".drag-handle").addEventListener("pointerdown", (ev) => {
-          ev.stopPropagation();
-          const rect = box.getBoundingClientRect();
-          const pr = textLayer.getBoundingClientRect();
-          const ox = ev.clientX - rect.left, oy = ev.clientY - rect.top;
-          const mv = (m) => {
-            box.style.left = `${Math.max(0, Math.min(88, ((m.clientX - pr.left - ox) / pr.width) * 100))}%`;
-            box.style.top = `${Math.max(0, Math.min(90, ((m.clientY - pr.top - oy) / pr.height) * 100))}%`;
-          };
-          const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); };
-          window.addEventListener("pointermove", mv);
-          window.addEventListener("pointerup", up);
-        });
-        textLayer.appendChild(box);
-        setTimeout(() => inp.focus(), 10);
-      }
-
       drawCanvas.addEventListener("pointerdown", (e) => {
         const raw = getWbPos(e);
         if (wb.tool === "text") {
-          addWbText((raw.x / wb.W) * 100, (raw.y / wb.H) * 100);
+          wbOverlays.addTextBox((raw.x / wb.W) * 100, (raw.y / wb.H) * 100, "", true, wb.color);
+          return;
+        }
+        if (wb.tool === "math") {
+          const xPct = (raw.x / wb.W) * 100;
+          const yPct = (raw.y / wb.H) * 100;
+          openMathTypeModal({
+            color: wb.color,
+            showColor: true,
+            onConfirm: (latex, chosenColor) => {
+              wbOverlays.addMathBox(xPct, yPct, latex, chosenColor);
+            }
+          });
           return;
         }
         if (wb.tool === "point") {
@@ -1446,7 +1968,7 @@
         pushWbUndo();
         ctx.clearRect(0, 0, wb.W, wb.H);
         wb.points = [];
-        textLayer.innerHTML = "";
+        wbOverlays.clearOverlays();
         localStorage.removeItem(wbSaveKey);
       });
 
@@ -1620,9 +2142,15 @@
         else if (state.mode === "lesson" && activeCardControls) activeCardControls.undo();
         return;
       }
-      if (e.key === "Escape" && state.mode === "lesson" && activeCardControls) {
-        activeCardControls.clearTool();
-        return;
+      if (e.key === "Escape") {
+        if (!document.getElementById("mathTypeModal").classList.contains("hidden")) {
+          closeMathTypeModal();
+          return;
+        }
+        if (state.mode === "lesson" && activeCardControls) {
+          activeCardControls.clearTool();
+          return;
+        }
       }
       if (typing) return;
       if (state.mode === "lesson") {
