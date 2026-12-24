@@ -80,7 +80,10 @@
     }
     .fx-key:active { transform: translateY(1px); box-shadow: 0 0.5px 0 rgba(0,0,0,0.55); }
     .fx-key:hover { filter: brightness(1.14); }
-    .fx-lbl-s { color: #D9C46C; font-size: 8px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+    .fx-lbl-s { color: #D9C46C; font-size: 7.5px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+    .fx-lbl-a { color: #E288A8; font-size: 7.5px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    .fx-lbl-row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 9px; padding: 0 2px; margin-bottom: 2px; }
+    .fx-lbl-row.center { justify-content: center; gap: 4px; }
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
@@ -291,95 +294,50 @@
       </div>
     </div>
 
-    <!-- Multi-Mode S-V.P.A.M. LCD Screen (COMP / MODE / EQN / TABLE) -->
+    <!-- Authentic 2-Line S-V.P.A.M. LCD Screen -->
     <div class="rounded-lg bg-[#16181B] p-1.5 border border-zinc-700/70 mb-2">
-      <div id="fxLcdBox" class="fx300-lcd rounded px-2 py-1 min-h-[64px] flex flex-col justify-between overflow-hidden transition-all">
+      <div class="fx300-lcd rounded px-2 py-1 h-[66px] flex flex-col justify-between overflow-hidden">
         <!-- Micro Status Indicators -->
-        <div class="flex items-center justify-between text-[8px] font-black tracking-wider text-[#2A362B] leading-none mb-0.5">
-          <div class="flex items-center gap-1">
+        <div class="flex items-center justify-between text-[7.5px] font-black tracking-wider text-[#2A362B] leading-none">
+          <div class="flex items-center gap-0.5">
             <span id="fxIndShift" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">S</span>
-            <span id="fxIndHyp" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">HYP</span>
+            <span id="fxIndAlpha" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">A</span>
             <span id="fxIndMem" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">M</span>
-            <span id="fxIndMode" class="px-1 rounded bg-[#1A221B]/15">COMP</span>
+            <span id="fxIndSto" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">STO</span>
+            <span id="fxIndRcl" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">RCL</span>
+            <span id="fxIndHyp" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">HYP</span>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1">
+            <span id="fxIndDisp" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">Disp</span>
+            <span id="fxIndFmt" class="opacity-15">FIX</span>
             <span id="fxIndAngle" class="px-1 rounded bg-[#1A221B]/15">D</span>
-            <span id="fxIndHist" class="opacity-35">▲▼</span>
+            <span id="fxIndHist" class="opacity-30">▲▼</span>
           </div>
         </div>
 
-        <!-- Screen 1: COMP (Classic 2-Line S-V.P.A.M.) -->
-        <div id="fxViewComp" class="flex flex-col justify-between h-[48px]">
+        <!-- Normal 2-Line Expression + Result -->
+        <div id="fxLineNormal" class="flex flex-col justify-between h-[48px]">
           <input id="fxExprInput" type="text" autocomplete="off" spellcheck="false" placeholder="0" class="w-full bg-transparent text-[13px] font-bold text-[#141D15] placeholder-[#5B685C] focus:outline-none leading-tight tracking-tight" />
           <div id="fxResultDisplay" class="text-right text-[18px] font-black text-[#111912] leading-none tracking-tight truncate">0.</div>
         </div>
 
-        <!-- Screen 2: MODE Selector -->
-        <div id="fxViewMode" class="hidden py-1 grid grid-cols-2 gap-1 text-[10px] font-extrabold">
-          <button type="button" data-fx-setmode="comp" class="px-1.5 py-1 rounded bg-[#1A221B]/12 hover:bg-[#1A221B]/25 text-left cursor-pointer">1: COMP</button>
-          <button type="button" data-fx-setmode="eqn" class="px-1.5 py-1 rounded bg-[#1A221B]/12 hover:bg-[#1A221B]/25 text-left cursor-pointer">2: EQN (Hệ)</button>
-          <button type="button" data-fx-setmode="table" class="px-1.5 py-1 rounded bg-[#1A221B]/12 hover:bg-[#1A221B]/25 text-left cursor-pointer">3: TABLE</button>
-          <button type="button" data-fx-setmode="angle" class="px-1.5 py-1 rounded bg-[#1A221B]/12 hover:bg-[#1A221B]/25 text-left cursor-pointer">4: DEG/RAD</button>
-        </div>
-
-        <!-- Screen 3: EQN (2-Variable Linear System Solver) -->
-        <div id="fxViewEqn" class="hidden space-y-1 py-0.5 text-[10px] font-bold">
-          <div class="flex items-center justify-between text-[9px] font-extrabold text-[#2B3A2C]">
-            <span>aX + bY = c</span>
-            <button id="fxEqnSolveBtn" type="button" class="px-1.5 py-0.5 rounded bg-[#1A221B] text-[#C5D0C2] text-[8.5px] font-black cursor-pointer">Giải (=)</button>
-          </div>
-          <div class="grid grid-cols-3 gap-1">
-            <input id="fxA1" type="number" step="any" value="2" placeholder="a1" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
-            <input id="fxB1" type="number" step="any" value="1" placeholder="b1" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
-            <input id="fxC1" type="number" step="any" value="7" placeholder="c1" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
-            <input id="fxA2" type="number" step="any" value="1" placeholder="a2" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
-            <input id="fxB2" type="number" step="any" value="-1" placeholder="b2" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
-            <input id="fxC2" type="number" step="any" value="2" placeholder="c2" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
-          </div>
-          <div id="fxEqnOut" class="pt-0.5 border-t border-[#9AA997] text-right text-[11px] font-black text-[#0E1810] leading-tight">X = 3 , Y = 1</div>
-        </div>
-
-        <!-- Screen 4: TABLE (X | f(X) | g(X)) -->
-        <div id="fxViewTable" class="hidden space-y-1 py-0.5 text-[10px] font-bold">
-          <div class="grid grid-cols-2 gap-1">
-            <label class="flex items-center gap-0.5"><span>f=</span><input id="fxTblF" type="text" spellcheck="false" value="-X/2+4" class="fx-tbl-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-[10px] font-bold focus:bg-white/90 focus:outline-none" /></label>
-            <label class="flex items-center gap-0.5"><span>g=</span><input id="fxTblG" type="text" spellcheck="false" value="-3X/4+5" class="fx-tbl-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-[10px] font-bold focus:bg-white/90 focus:outline-none" /></label>
-          </div>
-          <div class="flex items-center justify-between gap-1 text-[9px]">
-            <div class="flex items-center gap-1">
-              <span>St</span><input id="fxTblStart" type="number" step="any" value="0" class="w-9 bg-white/60 px-0.5 rounded border border-[#8E9F8B] text-right font-bold" />
-              <span>Δ</span><input id="fxTblStep" type="number" step="any" value="1" class="w-8 bg-white/60 px-0.5 rounded border border-[#8E9F8B] text-right font-bold" />
-            </div>
-            <div class="flex items-center gap-1">
-              <button id="fxTblUp" type="button" class="px-1 rounded bg-[#1A221B]/15 hover:bg-[#1A221B]/25 cursor-pointer">▲</button>
-              <button id="fxTblDown" type="button" class="px-1 rounded bg-[#1A221B]/15 hover:bg-[#1A221B]/25 cursor-pointer">▼</button>
-            </div>
-          </div>
-          <div class="max-h-[76px] overflow-y-auto custom-scroll border-t border-[#9AA997]">
-            <table class="w-full text-right border-collapse tabular-nums text-[10px]">
-              <thead>
-                <tr class="border-b border-[#9AA997] text-[9px] font-black">
-                  <th class="px-0.5 text-left">X</th>
-                  <th class="px-0.5">f(X)</th>
-                  <th class="px-0.5">g(X)</th>
-                </tr>
-              </thead>
-              <tbody id="fxTblBody"></tbody>
-            </table>
-          </div>
+        <!-- Authentic Casio MODE / CLR 2-Line Prompt -->
+        <div id="fxLineMenu" class="hidden flex-col justify-between h-[48px] py-0.5">
+          <div id="fxMenuTop" class="text-[11px] font-extrabold text-[#141D15] tracking-tight flex items-center justify-around"></div>
+          <div id="fxMenuBot" class="text-[11px] font-black text-[#141D15] tracking-widest flex items-center justify-around"></div>
         </div>
       </div>
     </div>
 
-    <!-- Top Control Cluster: SHIFT, ALPHA, REPLAY D-Pad, MODE, ON -->
+    <!-- Top Control Cluster: SHIFT, ALPHA, REPLAY D-Pad, MODE/CLR, ON -->
     <div class="grid grid-cols-6 items-center gap-1 mb-1.5">
       <div class="flex flex-col items-center">
         <span class="fx-lbl-s mb-0.5">SHIFT</span>
-        <button id="fxShiftBtn" type="button" data-fx-act="shift" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer"></button>
+        <button id="fxShiftBtn" type="button" data-fx-act="shift" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer" title="SHIFT (chức năng chữ vàng)"></button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="text-[8px] font-bold text-rose-400/90 leading-none mb-0.5">ALPHA</span>
-        <button type="button" data-fx-act="ans" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer" title="Chèn Ans"></button>
+        <span class="fx-lbl-a mb-0.5">ALPHA</span>
+        <button id="fxAlphaBtn" type="button" data-fx-act="alpha" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer" title="ALPHA (nhập biến A–F, X, Y, M, :, e)"></button>
       </div>
 
       <!-- 4-Way REPLAY D-Pad (spans 2 cols) -->
@@ -394,122 +352,140 @@
       </div>
 
       <div class="flex flex-col items-center">
-        <span class="text-[8px] font-bold text-zinc-300 leading-none mb-0.5">MODE</span>
-        <button type="button" data-fx-act="mode" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer" title="Đổi DEG / RAD"></button>
+        <div class="flex items-center gap-0.5 mb-0.5">
+          <span class="text-[7px] font-bold text-zinc-300 leading-none">MODE</span>
+          <span class="fx-lbl-s">CLR</span>
+        </div>
+        <button type="button" data-fx-act="mode" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer" title="MODE (DEG/RAD/GRA, Fix/Sci/Norm) · SHIFT+MODE: CLR"></button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="text-[8px] font-bold text-zinc-300 leading-none mb-0.5">ON</span>
-        <button type="button" data-fx-act="ac" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer" title="Bật / Xóa sạch"></button>
+        <span class="text-[7.5px] font-bold text-zinc-300 leading-none mb-0.5">ON</span>
+        <button type="button" data-fx-act="ac" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer" title="ON / Xóa màn hình"></button>
       </div>
     </div>
 
-    <!-- Scientific Keys: 4 Rows x 6 Columns (Exact fx-300MS Layout) -->
+    <!-- Scientific Keys: 4 Rows x 6 Columns (100% Exact fx-300MS 2nd Edition Layout) -->
     <div class="grid grid-cols-6 gap-x-1 gap-y-1 mb-2">
       <!-- Row 1 -->
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">x!</span>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">x!</span></div>
         <button type="button" data-fx-key="inv" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">x⁻¹</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">nPr</span>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">nPr</span></div>
         <button type="button" data-fx-key="ncr" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">nCr</button>
       </div>
       <div class="col-span-2"></div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">|x|</span>
-        <button type="button" data-fx-key="abs" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">Pol(</button>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">Rec(</span><span class="fx-lbl-a">:</span></div>
+        <button type="button" data-fx-key="pol" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer" title="Pol(x,y) · SHIFT: Rec(r,θ) · ALPHA: :">Pol(</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">∛</span>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">∛</span></div>
         <button type="button" data-fx-key="cube" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">x³</button>
       </div>
 
       <!-- Row 2 -->
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">d/c</span>
-        <button type="button" data-fx-key="frac" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[8.5px] font-bold text-zinc-100 cursor-pointer" title="Nhập phân số hoặc đổi thập phân ↔ phân số">a b/c</button>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">d/c</span></div>
+        <button type="button" data-fx-key="frac" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[8.5px] font-bold text-zinc-100 cursor-pointer" title="Nhập phân số / đổi thập phân ↔ phân số">a b/c</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">&nbsp;</span></div>
         <button type="button" data-fx-key="sqrt" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer">√</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">&nbsp;</span></div>
         <button type="button" data-fx-key="sq" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">x²</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">ˣ√</span>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">ˣ√</span></div>
         <button type="button" data-fx-key="pow" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer">^</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">10ˣ</span>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">10ˣ</span></div>
         <button type="button" data-fx-key="log" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">log</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">eˣ</span>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">eˣ</span><span class="fx-lbl-a">e</span></div>
         <button type="button" data-fx-key="ln" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">ln</button>
       </div>
 
       <!-- Row 3 -->
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
-        <button type="button" data-fx-key="neg" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">(−)</button>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">&nbsp;</span><span class="fx-lbl-a">A</span></div>
+        <button type="button" data-fx-key="neg" data-fx-var="A" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">(−)</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">°</span>
-        <button type="button" data-fx-key="dms" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[8.5px] font-bold text-zinc-100 cursor-pointer">° ' "</button>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">←</span><span class="fx-lbl-a">B</span></div>
+        <button type="button" data-fx-key="dms" data-fx-var="B" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[8.5px] font-bold text-zinc-100 cursor-pointer">° ' "</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
-        <button type="button" data-fx-act="hyp" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">hyp</button>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">&nbsp;</span><span class="fx-lbl-a">C</span></div>
+        <button type="button" data-fx-act="hyp" data-fx-var="C" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">hyp</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">sin⁻¹</span>
-        <button type="button" data-fx-key="sin" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">sin</button>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">sin⁻¹</span><span class="fx-lbl-a">D</span></div>
+        <button type="button" data-fx-key="sin" data-fx-var="D" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">sin</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">cos⁻¹</span>
-        <button type="button" data-fx-key="cos" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">cos</button>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">cos⁻¹</span><span class="fx-lbl-a">E</span></div>
+        <button type="button" data-fx-key="cos" data-fx-var="E" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">cos</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">tan⁻¹</span>
-        <button type="button" data-fx-key="tan" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">tan</button>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">tan⁻¹</span><span class="fx-lbl-a">F</span></div>
+        <button type="button" data-fx-key="tan" data-fx-var="F" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">tan</button>
       </div>
 
       <!-- Row 4 -->
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">STO</span>
-        <button type="button" data-fx-act="rcl" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer" title="Gọi bộ nhớ M (SHIFT: Lưu M)">RCL</button>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">STO</span></div>
+        <button type="button" data-fx-act="rcl" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer" title="RCL: Gọi biến · SHIFT+RCL (STO): Lưu vào biến A–F, X, Y, M">RCL</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
-        <button type="button" data-fx-key="eng" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer" title="Đổi dạng khoa học">ENG</button>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">←</span></div>
+        <button type="button" data-fx-key="eng" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">ENG</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <div class="fx-lbl-row center"><span class="fx-lbl-s">&nbsp;</span></div>
         <button type="button" data-fx-ins="(" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer">(</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
-        <button type="button" data-fx-ins=")" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer">)</button>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">&nbsp;</span><span class="fx-lbl-a">X</span></div>
+        <button type="button" data-fx-ins=")" data-fx-var="X" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer" title=") · ALPHA/STO/RCL: biến X">)</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
-        <button type="button" data-fx-ins="," class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer">,</button>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">;</span><span class="fx-lbl-a">Y</span></div>
+        <button type="button" data-fx-ins="," data-fx-var="Y" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer" title=", · ALPHA/STO/RCL: biến Y">,</button>
       </div>
       <div class="flex flex-col items-center">
-        <span class="fx-lbl-s mb-0.5">M−</span>
-        <button type="button" data-fx-act="mplus" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer" title="Cộng vào nhớ M (SHIFT: M−)">M+</button>
+        <div class="fx-lbl-row"><span class="fx-lbl-s">M−</span><span class="fx-lbl-a">M</span></div>
+        <button type="button" data-fx-act="mplus" data-fx-var="M" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer" title="M+ · SHIFT: M− · ALPHA/STO/RCL: biến M">M+</button>
       </div>
     </div>
 
     <!-- Main Numeric Keypad: 4 Rows x 5 Columns (Exact fx-300MS with Pink DEL & AC) -->
     <div class="grid grid-cols-5 gap-1.5">
-      <button type="button" data-fx-ins="7" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">7</button>
-      <button type="button" data-fx-ins="8" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">8</button>
-      <button type="button" data-fx-ins="9" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">9</button>
-      <button type="button" data-fx-act="del" class="fx-key py-1.5 rounded-md bg-[#343840] text-[11px] font-extrabold text-rose-400 cursor-pointer">DEL</button>
-      <button type="button" data-fx-act="ac" class="fx-key py-1.5 rounded-md bg-[#343840] text-[11px] font-extrabold text-rose-400 cursor-pointer">AC</button>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-ins="7" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">7</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-ins="8" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">8</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-ins="9" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">9</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">INS</span>
+        <button type="button" data-fx-act="del" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[11px] font-extrabold text-rose-400 cursor-pointer">DEL</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">OFF</span>
+        <button type="button" data-fx-act="ac" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[11px] font-extrabold text-rose-400 cursor-pointer">AC</button>
+      </div>
 
       <button type="button" data-fx-ins="4" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">4</button>
       <button type="button" data-fx-ins="5" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">5</button>
@@ -2600,20 +2576,26 @@
       }
     });
 
-    // ==================== CASIO fx-300MS (2nd edition) S-V.P.A.M. ENGINE ====================
+    // ==================== CASIO fx-300MS (2nd edition) AUTHENTIC S-V.P.A.M. ENGINE ====================
     const fx = {
-      mode: "comp", // "comp" | "mode" | "eqn" | "table"
       shift: false,
+      alpha: false,
+      sto: false,
+      rcl: false,
       hyp: false,
-      angle: "DEG", // "DEG" | "RAD"
+      angle: "DEG", // "DEG" | "RAD" | "GRA"
+      fmt: "NORM",  // "NORM" | "FIX" | "SCI"
+      fmtDigits: 2,
+      menu: null,   // null | "mode1" | "mode2" | "mode3" | "clr" | "fixN" | "sciN"
       ans: 0,
-      mem: 0,
+      vars: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, X: 0, Y: 0, M: 0 },
       lastVal: null,
-      fracMode: 0, // 0=decimal, 1=mixed (a┘b┘c), 2=improper (d┘c)
+      fracMode: 0,  // 0=decimal, 1=mixed (a┘b┘c), 2=improper (d┘c)
       justEvaluated: false,
+      multiStmts: null,
+      multiIdx: 0,
       history: [],
-      histIdx: -1,
-      activeInput: null
+      histIdx: -1
     };
 
     function toggleFx300(forceState) {
@@ -2630,105 +2612,55 @@
     }
 
     function updateFxIndicators() {
-      const indS = document.getElementById("fxIndShift");
-      const indH = document.getElementById("fxIndHyp");
-      const indM = document.getElementById("fxIndMem");
-      const indA = document.getElementById("fxIndAngle");
-      const indHist = document.getElementById("fxIndHist");
-      const indMode = document.getElementById("fxIndMode");
+      document.getElementById("fxIndShift").style.opacity = fx.shift ? "1" : "0.15";
+      document.getElementById("fxIndAlpha").style.opacity = fx.alpha ? "1" : "0.15";
+      document.getElementById("fxIndMem").style.opacity = Math.abs(fx.vars.M) > 1e-12 ? "1" : "0.15";
+      document.getElementById("fxIndSto").style.opacity = fx.sto ? "1" : "0.15";
+      document.getElementById("fxIndRcl").style.opacity = fx.rcl ? "1" : "0.15";
+      document.getElementById("fxIndHyp").style.opacity = fx.hyp ? "1" : "0.15";
+      document.getElementById("fxIndDisp").style.opacity = (fx.multiStmts && fx.multiIdx < fx.multiStmts.length - 1) ? "1" : "0.15";
+      const indFmt = document.getElementById("fxIndFmt");
+      indFmt.textContent = fx.fmt === "SCI" ? "SCI" : "FIX";
+      indFmt.style.opacity = fx.fmt === "NORM" ? "0.15" : "1";
+      document.getElementById("fxIndAngle").textContent = fx.angle === "DEG" ? "D" : (fx.angle === "RAD" ? "R" : "G");
+      document.getElementById("fxIndHist").style.opacity = fx.history.length > 0 ? "0.9" : "0.25";
+
       const shiftBtn = document.getElementById("fxShiftBtn");
-      indS.style.opacity = fx.shift ? "1" : "0.15";
-      indH.style.opacity = fx.hyp ? "1" : "0.15";
-      indM.style.opacity = Math.abs(fx.mem) > 1e-12 ? "1" : "0.15";
-      indA.textContent = fx.angle === "DEG" ? "D" : "R";
-      indHist.style.opacity = (fx.history.length > 0 || fx.mode === "table") ? "0.9" : "0.25";
-      if (indMode) {
-        indMode.textContent = fx.mode === "eqn" ? "EQN" : (fx.mode === "table" ? "TABLE" : (fx.mode === "mode" ? "MODE" : "COMP"));
-      }
+      const alphaBtn = document.getElementById("fxAlphaBtn");
       shiftBtn.classList.toggle("ring-2", fx.shift);
       shiftBtn.classList.toggle("ring-amber-300", fx.shift);
+      alphaBtn.classList.toggle("ring-2", fx.alpha);
+      alphaBtn.classList.toggle("ring-rose-400", fx.alpha);
     }
 
-    function fxSolveSystem() {
-      const a1 = parseFloat(document.getElementById("fxA1").value);
-      const b1 = parseFloat(document.getElementById("fxB1").value);
-      const c1 = parseFloat(document.getElementById("fxC1").value);
-      const a2 = parseFloat(document.getElementById("fxA2").value);
-      const b2 = parseFloat(document.getElementById("fxB2").value);
-      const c2 = parseFloat(document.getElementById("fxC2").value);
-      const out = document.getElementById("fxEqnOut");
-      if ([a1, b1, c1, a2, b2, c2].some(v => !Number.isFinite(v))) {
-        out.textContent = "Nhập đủ a1,b1,c1 & a2,b2,c2";
+    function showFxMenu(menuId) {
+      fx.menu = menuId;
+      const normalEl = document.getElementById("fxLineNormal");
+      const menuEl = document.getElementById("fxLineMenu");
+      const topEl = document.getElementById("fxMenuTop");
+      const botEl = document.getElementById("fxMenuBot");
+      if (!menuId) {
+        normalEl.classList.remove("hidden");
+        menuEl.classList.add("hidden");
+        menuEl.classList.remove("flex");
+        updateFxIndicators();
         return;
       }
-      const D = a1 * b2 - a2 * b1;
-      const Dx = c1 * b2 - c2 * b1;
-      const Dy = a1 * c2 - a2 * c1;
-      if (Math.abs(D) < 1e-12) {
-        if (Math.abs(Dx) < 1e-12 && Math.abs(Dy) < 1e-12) out.textContent = "Vô số nghiệm (Trùng nhau)";
-        else out.textContent = "Vô nghiệm (Song song)";
-        return;
-      }
-      const xv = Dx / D;
-      const yv = Dy / D;
-      const fxX = fxToFractionParts(xv, 200);
-      const fxY = fxToFractionParts(yv, 200);
-      const xStr = fxX && fxX.den > 1 ? `${fxFormatResult(xv, 0)} (${fxX.sign}${fxX.num}┘${fxX.den})` : fxFormatResult(xv, 0);
-      const yStr = fxY && fxY.den > 1 ? `${fxFormatResult(yv, 0)} (${fxY.sign}${fxY.num}┘${fxY.den})` : fxFormatResult(yv, 0);
-      out.textContent = `X=${xStr} , Y=${yStr}`;
-    }
-
-    function fxRenderTable() {
-      const fExpr = document.getElementById("fxTblF").value.trim();
-      const gExpr = document.getElementById("fxTblG").value.trim();
-      const start = parseFloat(document.getElementById("fxTblStart").value);
-      const step = parseFloat(document.getElementById("fxTblStep").value);
-      const tbody = document.getElementById("fxTblBody");
-      if (!Number.isFinite(start) || !Number.isFinite(step) || step === 0) return;
-      const rows = [];
-      for (let i = 0; i < 6; i++) {
-        const x = Math.round((start + i * step) * 1e6) / 1e6;
-        const y1 = fExpr ? fxEval(fExpr, x) : NaN;
-        const y2 = gExpr ? fxEval(gExpr, x) : NaN;
-        const same = Number.isFinite(y1) && Number.isFinite(y2) && Math.abs(y1 - y2) < 1e-6;
-        rows.push(`
-          <tr class="border-b border-[#AEBDA9] ${same ? 'bg-[#1A221B]/20 font-black' : ''}">
-            <td class="px-0.5 text-left">${fxFormatResult(x, 0)}</td>
-            <td class="px-0.5">${fExpr ? fxFormatResult(y1, 0) : '—'}</td>
-            <td class="px-0.5">${gExpr ? fxFormatResult(y2, 0) : '—'}</td>
-          </tr>
-        `);
-      }
-      tbody.innerHTML = rows.join("");
-    }
-
-    function setFxMode(mode) {
-      if (mode === "angle") {
-        fx.angle = fx.angle === "DEG" ? "RAD" : "DEG";
-        fx.mode = "comp";
-      } else {
-        fx.mode = mode;
-      }
-      document.getElementById("fxViewComp").classList.toggle("hidden", fx.mode !== "comp");
-      document.getElementById("fxViewMode").classList.toggle("hidden", fx.mode !== "mode");
-      document.getElementById("fxViewEqn").classList.toggle("hidden", fx.mode !== "eqn");
-      document.getElementById("fxViewTable").classList.toggle("hidden", fx.mode !== "table");
+      normalEl.classList.add("hidden");
+      menuEl.classList.remove("hidden");
+      menuEl.classList.add("flex");
+      const menus = {
+        mode1: [["COMP", "SD", "REG"], ["1", "2", "3"]],
+        mode2: [["Deg", "Rad", "Gra"], ["1", "2", "3"]],
+        mode3: [["Fix", "Sci", "Norm"], ["1", "2", "3"]],
+        clr:   [["Mcl", "Mode", "All"], ["1", "2", "3"]],
+        fixN:  [["Fix 0~9?"], ["Nhập 0–9"]],
+        sciN:  [["Sci 0~9?"], ["Nhập 0–9"]]
+      };
+      const [top, bot] = menus[menuId];
+      topEl.innerHTML = top.map(t => `<span>${t}</span>`).join("");
+      botEl.innerHTML = bot.map(t => `<span>${t}</span>`).join("");
       updateFxIndicators();
-      if (fx.mode === "comp") {
-        const inp = document.getElementById("fxExprInput");
-        fx.activeInput = inp;
-        setTimeout(() => inp.focus(), 10);
-      } else if (fx.mode === "eqn") {
-        fxSolveSystem();
-        const a1 = document.getElementById("fxA1");
-        fx.activeInput = a1;
-        setTimeout(() => a1.focus(), 10);
-      } else if (fx.mode === "table") {
-        fxRenderTable();
-        const f = document.getElementById("fxTblF");
-        fx.activeInput = f;
-        setTimeout(() => f.focus(), 10);
-      }
     }
 
     function fxFact(n) {
@@ -2774,7 +2706,11 @@
 
     function fxFormatResult(val, mode = 0) {
       if (!Number.isFinite(val)) return "Math ERROR";
-      if (Math.abs(val) < 1e-12) return "0.";
+      if (Math.abs(val) < 1e-12) {
+        if (fx.fmt === "FIX") return (0).toFixed(fx.fmtDigits);
+        if (fx.fmt === "SCI") return (0).toExponential(fx.fmtDigits).replace("e+", "×10^");
+        return "0.";
+      }
       if (mode === 1 || mode === 2) {
         const fp = fxToFractionParts(val);
         if (fp && fp.den > 1) {
@@ -2786,6 +2722,8 @@
           return `${fp.sign}${fp.num}┘${fp.den}`;
         }
       }
+      if (fx.fmt === "FIX") return val.toFixed(fx.fmtDigits);
+      if (fx.fmt === "SCI") return val.toExponential(Math.max(0, fx.fmtDigits - 1)).replace("e+", "×10^").replace("e", "×10^");
       const rounded = Math.round(val * 1e10) / 1e10;
       if (Math.abs(rounded) >= 1e10 || (Math.abs(rounded) > 0 && Math.abs(rounded) < 1e-6)) {
         return rounded.toExponential(6).replace("e+", "×10^").replace("e", "×10^");
@@ -2793,7 +2731,7 @@
       return String(rounded);
     }
 
-    function fxEval(raw, xVal = 0) {
+    function fxEval(raw) {
       let s = String(raw || "").trim();
       if (!s) return 0;
 
@@ -2813,19 +2751,20 @@
            .replace(/∛/g, "cbrt")
            .replace(/√/g, "sqrt")
            .replace(/%/g, "/100")
-           .replace(/\bAns\b/gi, `(${fx.ans})`)
-           .replace(/\bM\b/g, `(${fx.mem})`);
+           .replace(/\bAns\b/gi, `(${fx.ans})`);
 
-      // Handle x! factorial and nCr / nPr
+      // Handle x! factorial and nCr / nPr (only when flanked by digits/parens)
       s = s.replace(/(\d+(?:\.\d+)?)!/g, "fact($1)");
       s = s.replace(/(\d+)C(\d+)/g, "ncr($1,$2)");
       s = s.replace(/(\d+)P(\d+)/g, "npr($1,$2)");
 
-      // Handle nth-root: nˣ√(x) -> pow(x, 1/n)
+      // Handle nth-root: nˣ√(x) -> Math.pow(x, 1/n)
       s = s.replace(/(\d+(?:\.\d+)?)ˣsqrt\(([^)]+)\)/g, "Math.pow(($2),1/($1))");
 
-      // Handle implicit multiplication
-      s = s.replace(/(\d|\)|pi|x)\s*(?=(x|\(|pi|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|abs|log|ln|exp|fact)\b|\()/gi, "$1*");
+      // Handle implicit multiplication before variables (A-F, X, Y, M, e, pi), functions, or '('
+      s = s.replace(/(\d|\)|pi)\s*(?=(\(|pi|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|log|ln|exp|Pol|Rec|fact|Rnd|[A-FXYM]|e\b))/g, "$1*");
+      s = s.replace(/([A-FXYM])(?=[A-FXYM])/g, "$1*");
+      s = s.replace(/([A-FXYM]|e)\s*(?=(\(|pi|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|log|ln|exp|Pol|Rec|fact|Rnd))/g, "$1*");
       s = s.replace(/\)\s*(?=\d)/g, ")*");
       s = s.replace(/\^/g, "**");
 
@@ -2834,11 +2773,11 @@
       const closes = (s.match(/\)/g) || []).length;
       if (opens > closes) s += ")".repeat(opens - closes);
 
-      const rad = fx.angle === "DEG" ? (Math.PI / 180) : 1;
-      const invRad = fx.angle === "DEG" ? (180 / Math.PI) : 1;
+      const rad = fx.angle === "DEG" ? (Math.PI / 180) : (fx.angle === "GRA" ? (Math.PI / 200) : 1);
+      const invRad = fx.angle === "DEG" ? (180 / Math.PI) : (fx.angle === "GRA" ? (200 / Math.PI) : 1);
       const scope = {
-        x: xVal,
-        X: xVal,
+        A: fx.vars.A, B: fx.vars.B, C: fx.vars.C, D: fx.vars.D, E: fx.vars.E, F: fx.vars.F,
+        X: fx.vars.X, Y: fx.vars.Y, M: fx.vars.M,
         pi: Math.PI,
         e: Math.E,
         sin: (v) => Math.sin(v * rad),
@@ -2851,16 +2790,30 @@
         asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
         sqrt: Math.sqrt,
         cbrt: Math.cbrt,
-        abs: Math.abs,
         log: (v) => Math.log10(v),
         ln: (v) => Math.log(v),
         exp: Math.exp,
         fact: fxFact,
         ncr: fxNcr,
-        npr: fxNpr
+        npr: fxNpr,
+        Rnd: (v) => Math.round(v * 1e10) / 1e10,
+        Pol: (x, y) => {
+          const r = Math.hypot(x, y);
+          const th = Math.atan2(y, x) * invRad;
+          fx.vars.E = r;
+          fx.vars.F = th;
+          return r;
+        },
+        Rec: (r, th) => {
+          const x = r * Math.cos(th * rad);
+          const y = r * Math.sin(th * rad);
+          fx.vars.E = x;
+          fx.vars.F = y;
+          return x;
+        }
       };
 
-      const stripped = s.replace(/\b(Math\.pow|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|abs|log|ln|exp|fact|ncr|npr|pi|e|x|X)\b/g, "");
+      const stripped = s.replace(/\b(Math\.pow|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|log|ln|exp|fact|ncr|npr|Pol|Rec|Rnd|pi|e|[A-FXYM])\b/g, "");
       if (/[^0-9+\-*/().,\s]/.test(stripped)) return NaN;
       try {
         const fn = new Function(...Object.keys(scope), `"use strict"; return (${s});`);
@@ -2879,97 +2832,176 @@
       document.getElementById("toggleCalcBtn").addEventListener("click", () => toggleFx300());
       document.getElementById("fx300CloseBtn").addEventListener("click", () => toggleFx300(false));
 
-      fx.activeInput = exprInp;
-      exprInp.addEventListener("focus", () => { fx.activeInput = exprInp; });
-
-      // Wire MODE menu buttons, EQN inputs, and TABLE inputs
-      document.querySelectorAll("[data-fx-setmode]").forEach(btn => {
-        btn.addEventListener("click", () => setFxMode(btn.dataset.fxSetmode));
-      });
-      document.getElementById("fxEqnSolveBtn").addEventListener("click", fxSolveSystem);
-      document.querySelectorAll(".fx-eqn-in").forEach(inp => {
-        inp.addEventListener("focus", () => { fx.activeInput = inp; });
-        inp.addEventListener("input", fxSolveSystem);
-        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); fxSolveSystem(); } });
-      });
-      document.querySelectorAll(".fx-tbl-in").forEach(inp => {
-        inp.addEventListener("focus", () => { fx.activeInput = inp; });
-        inp.addEventListener("input", fxRenderTable);
-        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); fxRenderTable(); } });
-      });
-      document.getElementById("fxTblStart").addEventListener("input", fxRenderTable);
-      document.getElementById("fxTblStep").addEventListener("input", fxRenderTable);
-      document.getElementById("fxTblUp").addEventListener("click", () => {
-        const st = document.getElementById("fxTblStart");
-        const step = parseFloat(document.getElementById("fxTblStep").value) || 1;
-        st.value = Math.round(((parseFloat(st.value) || 0) - step * 2) * 1e6) / 1e6;
-        fxRenderTable();
-      });
-      document.getElementById("fxTblDown").addEventListener("click", () => {
-        const st = document.getElementById("fxTblStart");
-        const step = parseFloat(document.getElementById("fxTblStep").value) || 1;
-        st.value = Math.round(((parseFloat(st.value) || 0) + step * 2) * 1e6) / 1e6;
-        fxRenderTable();
-      });
-
-      function insertText(txt, continueAns = false) {
-        // In MODE menu, pressing 1/2/3/4 selects mode directly
-        if (fx.mode === "mode") {
-          if (txt === "1") { setFxMode("comp"); return; }
-          if (txt === "2") { setFxMode("eqn"); return; }
-          if (txt === "3") { setFxMode("table"); return; }
-          if (txt === "4") { setFxMode("angle"); return; }
-          return;
-        }
-        const target = fx.activeInput || exprInp;
-        if (target === exprInp && fx.justEvaluated) {
-          fx.justEvaluated = false;
-          if (continueAns) {
-            target.value = "Ans" + txt;
-            target.focus();
-            target.setSelectionRange(target.value.length, target.value.length);
-            return;
-          } else {
-            target.value = "";
-          }
-        }
-        if (target.type === "number") {
-          const clean = txt === "−" ? "-" : txt;
-          if (/^[0-9.\-]$/.test(clean)) {
-            target.value = (target.value || "") + clean;
-            target.dispatchEvent(new Event("input"));
-          }
-          target.focus();
-          return;
-        }
-        const st = target.selectionStart ?? target.value.length;
-        const en = target.selectionEnd ?? target.value.length;
-        target.value = target.value.slice(0, st) + txt + target.value.slice(en);
-        target.focus();
-        const pos = st + txt.length;
-        target.setSelectionRange(pos, pos);
-        if (target.classList.contains("fx-tbl-in")) fxRenderTable();
+      function clearModifiers() {
+        fx.shift = false;
+        fx.alpha = false;
+        fx.sto = false;
+        fx.rcl = false;
+        fx.hyp = false;
       }
 
-      function evaluateNow() {
-        const raw = exprInp.value.trim();
-        if (!raw) return;
-        const val = fxEval(raw);
+      function handleMenuDigit(d) {
+        if (!fx.menu) return false;
+        if (fx.menu === "mode1") {
+          if (["1", "2", "3"].includes(d)) { showFxMenu(null); return true; }
+        } else if (fx.menu === "mode2") {
+          if (d === "1") { fx.angle = "DEG"; showFxMenu(null); return true; }
+          if (d === "2") { fx.angle = "RAD"; showFxMenu(null); return true; }
+          if (d === "3") { fx.angle = "GRA"; showFxMenu(null); return true; }
+        } else if (fx.menu === "mode3") {
+          if (d === "1") { showFxMenu("fixN"); return true; }
+          if (d === "2") { showFxMenu("sciN"); return true; }
+          if (d === "3") { fx.fmt = "NORM"; showFxMenu(null); return true; }
+        } else if (fx.menu === "fixN" && /^[0-9]$/.test(d)) {
+          fx.fmt = "FIX"; fx.fmtDigits = parseInt(d, 10); showFxMenu(null);
+          if (fx.lastVal !== null) resDisp.textContent = fxFormatResult(fx.lastVal, fx.fracMode);
+          return true;
+        } else if (fx.menu === "sciN" && /^[0-9]$/.test(d)) {
+          fx.fmt = "SCI"; fx.fmtDigits = parseInt(d, 10); showFxMenu(null);
+          if (fx.lastVal !== null) resDisp.textContent = fxFormatResult(fx.lastVal, fx.fracMode);
+          return true;
+        } else if (fx.menu === "clr") {
+          if (d === "1") {
+            Object.keys(fx.vars).forEach(k => { fx.vars[k] = 0; });
+            showFxMenu(null);
+            exprInp.value = "Mem Clear";
+            resDisp.textContent = "0.";
+            fx.justEvaluated = true;
+            updateFxIndicators();
+            return true;
+          }
+          if (d === "2") {
+            fx.angle = "DEG"; fx.fmt = "NORM";
+            showFxMenu(null);
+            exprInp.value = "Mode Clear";
+            resDisp.textContent = "0.";
+            fx.justEvaluated = true;
+            updateFxIndicators();
+            return true;
+          }
+          if (d === "3") {
+            Object.keys(fx.vars).forEach(k => { fx.vars[k] = 0; });
+            fx.ans = 0; fx.lastVal = null; fx.history = []; fx.histIdx = -1;
+            fx.angle = "DEG"; fx.fmt = "NORM";
+            showFxMenu(null);
+            exprInp.value = "Reset All";
+            resDisp.textContent = "0.";
+            fx.justEvaluated = true;
+            updateFxIndicators();
+            return true;
+          }
+        }
+        return true;
+      }
+
+      function handleVarAccess(varName) {
+        if (fx.sto) {
+          const raw = exprInp.value.trim();
+          const val = fx.justEvaluated && fx.lastVal !== null ? fx.lastVal : (raw ? fxEval(raw) : fx.ans);
+          if (Number.isFinite(val)) {
+            fx.vars[varName] = val;
+            fx.ans = val;
+            fx.lastVal = val;
+            exprInp.value = `${raw || fxFormatResult(val, 0)}→${varName}`;
+            resDisp.textContent = fxFormatResult(val, 0);
+            fx.justEvaluated = true;
+          } else {
+            resDisp.textContent = "Syntax ERROR";
+          }
+          clearModifiers();
+          updateFxIndicators();
+          return true;
+        }
+        if (fx.rcl) {
+          const val = fx.vars[varName] ?? 0;
+          fx.ans = val;
+          fx.lastVal = val;
+          exprInp.value = `${varName}=`;
+          resDisp.textContent = fxFormatResult(val, 0);
+          fx.justEvaluated = true;
+          clearModifiers();
+          updateFxIndicators();
+          return true;
+        }
+        if (fx.alpha) {
+          insertText(varName, false);
+          clearModifiers();
+          updateFxIndicators();
+          return true;
+        }
+        return false;
+      }
+
+      function insertText(txt, continueAns = false) {
+        if (fx.menu) return;
+        fx.multiStmts = null;
+        if (fx.justEvaluated) {
+          fx.justEvaluated = false;
+          if (continueAns) {
+            exprInp.value = "Ans" + txt;
+            exprInp.focus();
+            exprInp.setSelectionRange(exprInp.value.length, exprInp.value.length);
+            return;
+          } else {
+            exprInp.value = "";
+          }
+        }
+        const st = exprInp.selectionStart ?? exprInp.value.length;
+        const en = exprInp.selectionEnd ?? exprInp.value.length;
+        exprInp.value = exprInp.value.slice(0, st) + txt + exprInp.value.slice(en);
+        exprInp.focus();
+        const pos = st + txt.length;
+        exprInp.setSelectionRange(pos, pos);
+      }
+
+      function evalSingleStatement(stmt, fullExpr) {
+        const val = fxEval(stmt);
         if (!Number.isFinite(val)) {
           resDisp.textContent = "Syntax ERROR";
           fx.lastVal = null;
         } else {
           fx.ans = val;
           fx.lastVal = val;
-          fx.fracMode = raw.includes("┘") ? 1 : 0;
+          fx.fracMode = stmt.includes("┘") ? 1 : 0;
           resDisp.textContent = fxFormatResult(val, fx.fracMode);
-          fx.history.push({ expr: raw, val });
+          if (fullExpr) {
+            fx.history.push({ expr: fullExpr, val });
+            if (fx.history.length > 25) fx.history.shift();
+            fx.histIdx = fx.history.length;
+          }
+        }
+      }
+
+      function evaluateNow() {
+        if (fx.menu) { showFxMenu(null); return; }
+        // Step through multi-statement expression separated by ':' (ALPHA + Pol)
+        if (fx.multiStmts && fx.multiIdx < fx.multiStmts.length - 1) {
+          fx.multiIdx++;
+          const stmt = fx.multiStmts[fx.multiIdx];
+          exprInp.value = stmt;
+          evalSingleStatement(stmt, null);
+          fx.justEvaluated = true;
+          clearModifiers();
+          updateFxIndicators();
+          return;
+        }
+        const raw = exprInp.value.trim();
+        if (!raw) return;
+        const parts = raw.split(":").map(p => p.trim()).filter(Boolean);
+        if (parts.length > 1) {
+          fx.multiStmts = parts;
+          fx.multiIdx = 0;
+          fx.history.push({ expr: raw, val: 0 });
           if (fx.history.length > 25) fx.history.shift();
           fx.histIdx = fx.history.length;
+          exprInp.value = parts[0];
+          evalSingleStatement(parts[0], null);
+        } else {
+          fx.multiStmts = null;
+          evalSingleStatement(raw, raw);
         }
         fx.justEvaluated = true;
-        fx.shift = false;
-        fx.hyp = false;
+        clearModifiers();
         updateFxIndicators();
       }
 
@@ -2984,6 +3016,7 @@
             fx.lastVal = h.val;
             resDisp.textContent = fxFormatResult(h.val, 0);
             fx.justEvaluated = false;
+            fx.multiStmts = null;
           }
         } else if (e.key === "ArrowDown") {
           e.preventDefault();
@@ -2994,26 +3027,46 @@
             fx.lastVal = h.val;
             resDisp.textContent = fxFormatResult(h.val, 0);
             fx.justEvaluated = false;
+            fx.multiStmts = null;
           }
         }
       });
 
-      // Plain insert keys (numbers & operators)
+      // Plain insert keys (numbers, operators, parens, comma)
       document.querySelectorAll("[data-fx-ins]").forEach(btn => {
         btn.addEventListener("click", () => {
+          const v = btn.dataset.fxVar;
+          if (v && handleVarAccess(v)) return;
           const t = btn.dataset.fxIns;
+          if (fx.menu && /^[0-9]$/.test(t)) { handleMenuDigit(t); return; }
+          if (t === "0" && fx.shift) {
+            insertText("Rnd(", false);
+            clearModifiers();
+            updateFxIndicators();
+            return;
+          }
+          if (t === "," && fx.shift) {
+            insertText(";", false);
+            clearModifiers();
+            updateFxIndicators();
+            return;
+          }
           const isOp = ["+", "−", "×", "÷"].includes(t);
           insertText(t, isOp);
-          fx.shift = false;
+          clearModifiers();
           updateFxIndicators();
         });
       });
 
-      // Dual-function (Normal / SHIFT) scientific keys
+      // Dual/Triple-function (Normal / SHIFT / ALPHA) scientific keys
       document.querySelectorAll("[data-fx-key]").forEach(btn => {
         btn.addEventListener("click", () => {
+          const v = btn.dataset.fxVar;
+          if (v && handleVarAccess(v)) return;
+          if (fx.menu) return;
           const k = btn.dataset.fxKey;
           const s = fx.shift;
+          const a = fx.alpha;
           const h = fx.hyp;
 
           if (k === "frac") {
@@ -3026,20 +3079,20 @@
             }
           } else if (k === "inv") insertText(s ? "!" : "⁻¹", true);
           else if (k === "ncr") insertText(s ? "P" : "C", true);
-          else if (k === "abs") insertText("abs(", false);
+          else if (k === "pol") insertText(a ? ":" : (s ? "Rec(" : "Pol("), false);
           else if (k === "cube") insertText(s ? "∛(" : "³", !s);
           else if (k === "sqrt") insertText("√(", false);
           else if (k === "sq") insertText("²", true);
           else if (k === "pow") insertText(s ? "ˣ√(" : "^", true);
           else if (k === "log") insertText(s ? "10^(" : "log(", false);
-          else if (k === "ln") insertText(s ? "exp(" : "ln(", false);
+          else if (k === "ln") insertText(a ? "e" : (s ? "exp(" : "ln("), false);
           else if (k === "neg") insertText("−", false);
           else if (k === "dms") {
             if (fx.justEvaluated && fx.lastVal !== null) {
-              const v = Math.abs(fx.lastVal);
-              const d = Math.floor(v);
-              const m = Math.floor((v - d) * 60);
-              const sec = Math.round(((v - d) * 60 - m) * 60);
+              const val = Math.abs(fx.lastVal);
+              const d = Math.floor(val);
+              const m = Math.floor((val - d) * 60);
+              const sec = Math.round(((val - d) * 60 - m) * 60);
               resDisp.textContent = `${fx.lastVal < 0 ? "-" : ""}${d}°${m}'${sec}"`;
             } else insertText("°", false);
           } else if (k === "sin") insertText(h ? (s ? "asinh(" : "sinh(") : (s ? "asin(" : "sin("), false);
@@ -3052,8 +3105,7 @@
           } else if (k === "dot") insertText(s ? String(Math.round(Math.random() * 1000) / 1000) : ".", false);
           else if (k === "exp") insertText(s ? "π" : "×10^", !s);
 
-          fx.shift = false;
-          fx.hyp = false;
+          clearModifiers();
           updateFxIndicators();
         });
       });
@@ -3062,93 +3114,115 @@
       document.querySelectorAll("[data-fx-act]").forEach(btn => {
         btn.addEventListener("click", () => {
           const act = btn.dataset.fxAct;
-          if (act === "shift") { fx.shift = !fx.shift; updateFxIndicators(); return; }
-          if (act === "hyp") { fx.hyp = !fx.hyp; updateFxIndicators(); return; }
+          const v = btn.dataset.fxVar;
+          if (v && handleVarAccess(v)) return;
+
+          if (act === "shift") {
+            const next = !fx.shift;
+            clearModifiers();
+            fx.shift = next;
+            updateFxIndicators();
+            return;
+          }
+          if (act === "alpha") {
+            const next = !fx.alpha;
+            if (!fx.sto && !fx.rcl) {
+              clearModifiers();
+              fx.alpha = next;
+            }
+            updateFxIndicators();
+            return;
+          }
+          if (act === "hyp") {
+            fx.hyp = !fx.hyp;
+            updateFxIndicators();
+            return;
+          }
           if (act === "mode") {
-            setFxMode(fx.mode === "mode" ? "comp" : "mode");
+            if (fx.shift) {
+              clearModifiers();
+              showFxMenu("clr");
+              return;
+            }
+            clearModifiers();
+            if (!fx.menu) showFxMenu("mode1");
+            else if (fx.menu === "mode1") showFxMenu("mode2");
+            else if (fx.menu === "mode2") showFxMenu("mode3");
+            else showFxMenu(null);
             return;
           }
           if (act === "ac") {
-            if (fx.mode === "mode") { setFxMode("comp"); return; }
-            if (fx.mode === "eqn") {
-              document.querySelectorAll(".fx-eqn-in").forEach(i => { i.value = ""; });
-              document.getElementById("fxEqnOut").textContent = "Nhập a1,b1,c1 & a2,b2,c2";
-              document.getElementById("fxA1").focus();
+            if (fx.shift) {
+              clearModifiers();
+              showFxMenu(null);
+              toggleFx300(false);
               return;
             }
-            if (fx.mode === "table") {
-              document.getElementById("fxTblF").value = "";
-              document.getElementById("fxTblG").value = "";
-              fxRenderTable();
-              document.getElementById("fxTblF").focus();
-              return;
-            }
+            showFxMenu(null);
             exprInp.value = "";
             resDisp.textContent = "0.";
             fx.lastVal = null;
             fx.justEvaluated = false;
-            fx.shift = false;
-            fx.hyp = false;
+            fx.multiStmts = null;
+            clearModifiers();
             updateFxIndicators();
             exprInp.focus();
             return;
           }
           if (act === "del") {
-            const target = fx.activeInput || exprInp;
-            if (target === exprInp) fx.justEvaluated = false;
-            if (target.type === "number") {
-              target.value = String(target.value || "").slice(0, -1);
-              target.dispatchEvent(new Event("input"));
-              target.focus();
-              return;
-            }
-            const st = target.selectionStart ?? target.value.length;
-            const en = target.selectionEnd ?? target.value.length;
+            if (fx.menu) { showFxMenu(null); return; }
+            fx.justEvaluated = false;
+            fx.multiStmts = null;
+            const st = exprInp.selectionStart ?? exprInp.value.length;
+            const en = exprInp.selectionEnd ?? exprInp.value.length;
             if (st !== en) {
-              target.value = target.value.slice(0, st) + target.value.slice(en);
-              target.setSelectionRange(st, st);
+              exprInp.value = exprInp.value.slice(0, st) + exprInp.value.slice(en);
+              exprInp.setSelectionRange(st, st);
             } else if (st > 0) {
-              target.value = target.value.slice(0, st - 1) + target.value.slice(st);
-              target.setSelectionRange(st - 1, st - 1);
+              exprInp.value = exprInp.value.slice(0, st - 1) + exprInp.value.slice(st);
+              exprInp.setSelectionRange(st - 1, st - 1);
             }
-            target.focus();
-            if (target.classList.contains("fx-tbl-in")) fxRenderTable();
+            exprInp.focus();
             return;
           }
           if (act === "ans") {
-            insertText(fx.mode === "table" ? "X" : "Ans", false);
-            fx.shift = false;
+            if (fx.shift) {
+              fx.angle = fx.angle === "DEG" ? "RAD" : (fx.angle === "RAD" ? "GRA" : "DEG");
+              clearModifiers();
+              updateFxIndicators();
+              return;
+            }
+            insertText("Ans", false);
+            clearModifiers();
             updateFxIndicators();
             return;
           }
           if (act === "eq") {
-            if (fx.mode === "eqn") { fxSolveSystem(); return; }
-            if (fx.mode === "table") { fxRenderTable(); return; }
-            if (fx.shift) { insertText("%", true); fx.shift = false; updateFxIndicators(); }
+            if (fx.shift) { insertText("%", true); clearModifiers(); updateFxIndicators(); }
             else evaluateNow();
             return;
           }
           if (act === "mplus") {
             const val = fx.justEvaluated && fx.lastVal !== null ? fx.lastVal : fxEval(exprInp.value);
             if (Number.isFinite(val)) {
-              fx.mem += fx.shift ? -val : val;
+              fx.vars.M += fx.shift ? -val : val;
               fx.ans = val;
               fx.lastVal = val;
               resDisp.textContent = fxFormatResult(val, 0);
               fx.justEvaluated = true;
             }
-            fx.shift = false;
+            clearModifiers();
             updateFxIndicators();
             return;
           }
           if (act === "rcl") {
             if (fx.shift) {
-              const val = fx.justEvaluated && fx.lastVal !== null ? fx.lastVal : fxEval(exprInp.value);
-              if (Number.isFinite(val)) fx.mem = val;
+              clearModifiers();
+              fx.sto = true;
             } else {
-              insertText("M", false);
+              clearModifiers();
+              fx.rcl = true;
             }
-            fx.shift = false;
             updateFxIndicators();
             return;
           }
@@ -3159,6 +3233,7 @@
             fx.lastVal = h.val;
             resDisp.textContent = fxFormatResult(h.val, 0);
             fx.justEvaluated = false;
+            fx.multiStmts = null;
           } else if (act === "down" && fx.histIdx < fx.history.length - 1) {
             fx.histIdx++;
             const h = fx.history[fx.histIdx];
@@ -3166,6 +3241,7 @@
             fx.lastVal = h.val;
             resDisp.textContent = fxFormatResult(h.val, 0);
             fx.justEvaluated = false;
+            fx.multiStmts = null;
           } else if (act === "left") {
             exprInp.focus();
             const pos = Math.max(0, (exprInp.selectionStart ?? exprInp.value.length) - 1);
