@@ -276,21 +276,29 @@
     </div>
   </div>
 
-  <!-- ==================== CASIO fx-300MS (2nd edition) COMPACT CALCULATOR ==================== -->
-  <div id="fx300Panel" class="hidden fixed top-[68px] right-4 sm:right-6 z-40 w-[274px] max-w-[calc(100vw-1.5rem)] fx300-shell rounded-[22px] border border-zinc-700/90 px-3 pt-2.5 pb-3 text-white select-none">
-    <!-- Top Brand + Solar Panel + Drag Handle -->
-    <div id="fx300DragHandle" class="flex items-start justify-between gap-2 pb-1.5 cursor-move">
+  <!-- ==================== DUAL CANADIAN CALCULATOR (CASIO fx-300MS + TI-84 Plus) ==================== -->
+  <div id="fx300Panel" class="hidden fixed top-[68px] right-4 sm:right-6 z-40 w-[274px] max-w-[calc(100vw-1.5rem)] fx300-shell rounded-[22px] border border-zinc-700/90 px-3 pt-2 pb-3 text-white select-none">
+    <!-- Unified Drag Handle + 2-Calculator Switcher -->
+    <div id="fx300DragHandle" class="flex items-center justify-between gap-1.5 pb-2 mb-1.5 border-b border-zinc-700/60 cursor-move">
+      <div class="grid grid-cols-2 p-0.5 rounded-lg bg-zinc-900/90 border border-zinc-700/70 flex-1 text-[10px] font-bold">
+        <button id="calcSwitchFx" type="button" class="py-1 px-1.5 rounded-md bg-zinc-700 text-white shadow-xs transition cursor-pointer" title="Máy tính khoa học Canada (đi thi)">fx-300MS</button>
+        <button id="calcSwitchTi" type="button" class="py-1 px-1.5 rounded-md text-zinc-400 hover:text-zinc-200 transition cursor-pointer" title="Máy tính đồ thị Canada (Bài 7.3)">TI-84 Plus</button>
+      </div>
+      <button id="fx300CloseBtn" type="button" class="w-6 h-6 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center text-[10px] font-bold cursor-pointer shrink-0" title="Đóng máy tính (Esc)">✕</button>
+    </div>
+
+    <!-- ==================== MODE 1: CASIO fx-300MS (2nd edition) ==================== -->
+    <div id="calcBodyFx300">
+    <!-- Top Brand + Solar Panel -->
+    <div class="flex items-start justify-between gap-2 pb-1.5">
       <div class="leading-none">
         <div class="text-[13px] font-black tracking-[0.12em] text-zinc-200">CASIO</div>
         <div class="text-[10px] italic font-semibold text-zinc-400 mt-0.5">fx-300MS</div>
         <div class="text-[8px] font-bold tracking-[0.18em] text-zinc-300 mt-0.5">S-V.P.A.M.</div>
       </div>
       <div class="flex flex-col items-end gap-1">
-        <div class="flex items-center gap-1.5">
-          <div class="fx300-solar w-[88px] h-[22px] rounded border border-zinc-800"></div>
-          <button id="fx300CloseBtn" type="button" class="w-5 h-5 rounded-md bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center text-[10px] font-bold cursor-pointer" title="Đóng máy tính (Esc)">✕</button>
-        </div>
-        <span class="text-[8px] text-zinc-400 font-semibold pr-6">2nd edition</span>
+        <div class="fx300-solar w-[94px] h-[22px] rounded border border-zinc-800"></div>
+        <span class="text-[8px] text-zinc-400 font-semibold">2nd edition</span>
       </div>
     </div>
 
@@ -520,6 +528,160 @@
         <button type="button" data-fx-act="eq" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[14px] font-black text-zinc-100 cursor-pointer">=</button>
       </div>
     </div>
+    </div><!-- /calcBodyFx300 -->
+
+    <!-- ==================== MODE 2: TEXAS INSTRUMENTS TI-84 Plus (Canada Math Lab 7.3) ==================== -->
+    <div id="calcBodyTi84" class="hidden">
+      <!-- TI-84 Brand Header -->
+      <div class="flex items-baseline justify-between pb-1.5">
+        <div class="text-[11px] font-black tracking-wide text-zinc-200">TI-84 Plus</div>
+        <div class="text-[8px] font-bold tracking-[0.14em] text-zinc-400 uppercase">Texas Instruments</div>
+      </div>
+
+      <!-- Classic TI-84 Monochrome Graphing LCD -->
+      <div class="rounded-lg bg-[#16181B] p-1.5 border border-zinc-700/70 mb-2">
+        <div class="fx300-lcd rounded px-2 py-1.5 h-[156px] flex flex-col justify-between overflow-hidden relative">
+          <!-- Micro TI Status Bar -->
+          <div class="flex items-center justify-between text-[8px] font-black text-[#263327] leading-none pb-1 border-b border-[#9AA897]">
+            <div class="flex items-center gap-1">
+              <span id="tiInd2nd" class="px-1 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">2nd</span>
+              <span id="tiScreenTitle" class="uppercase tracking-wider">Y= EDITOR</span>
+            </div>
+            <span id="tiStatusRight" class="text-[8px] font-bold opacity-80">FUNC</span>
+          </div>
+
+          <!-- TI View 1: Y= Equation Editor (Exact SGK p. 412) -->
+          <div id="tiViewY" class="flex-1 flex flex-col justify-start gap-1.5 pt-1 text-[11px] font-bold">
+            <div class="flex items-center justify-around text-[9px] font-black opacity-75">
+              <span>Plot1</span><span>Plot2</span><span>Plot3</span>
+            </div>
+            <label class="flex items-center gap-1">
+              <span class="font-black shrink-0">\Y1=</span>
+              <input id="tiY1" type="text" spellcheck="false" value="-X/2+4" class="ti-y-in w-full bg-white/55 px-1 py-0.5 rounded border border-[#8E9F8B] text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
+            </label>
+            <label class="flex items-center gap-1">
+              <span class="font-black shrink-0">\Y2=</span>
+              <input id="tiY2" type="text" spellcheck="false" value="-3X/4+5" class="ti-y-in w-full bg-white/55 px-1 py-0.5 rounded border border-[#8E9F8B] text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
+            </label>
+            <label class="flex items-center gap-1">
+              <span class="font-black shrink-0 opacity-75">\Y3=</span>
+              <input id="tiY3" type="text" spellcheck="false" value="" placeholder="(tùy chọn)" class="ti-y-in w-full bg-white/40 px-1 py-0.5 rounded border border-[#8E9F8B]/70 text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
+            </label>
+            <div class="mt-auto text-[8.5px] font-bold text-[#2F3E30] flex items-center justify-between">
+              <span>Bấm GRAPH vẽ</span>
+              <span>2nd+GRAPH: TABLE</span>
+            </div>
+          </div>
+
+          <!-- TI View 2: GRAPH Canvas + Intersection Readout -->
+          <div id="tiViewGraph" class="hidden flex-1 flex flex-col justify-between pt-0.5">
+            <canvas id="tiGraphCanvas" width="224" height="110" class="w-full h-[110px] rounded bg-[#C2CEC0] border border-[#96A593]"></canvas>
+            <div id="tiGraphReadout" class="text-[9.5px] font-black text-[#111912] truncate leading-tight pt-0.5">Bấm 2nd+TRACE → 5:intersect</div>
+          </div>
+
+          <!-- TI View 3: TABLE (Exact SGK p. 412: X | Y1 | Y2) -->
+          <div id="tiViewTable" class="hidden flex-1 flex flex-col justify-between pt-0.5 overflow-hidden">
+            <div class="flex-1 overflow-y-auto custom-scroll">
+              <table class="w-full text-right border-collapse tabular-nums text-[10.5px] font-bold">
+                <thead>
+                  <tr class="border-b border-[#8C9D89] text-[9.5px] font-black">
+                    <th class="px-1 text-left">X</th>
+                    <th class="px-1">Y1</th>
+                    <th class="px-1">Y2</th>
+                  </tr>
+                </thead>
+                <tbody id="tiTableBody"></tbody>
+              </table>
+            </div>
+            <div id="tiTableFoot" class="text-[9px] font-black border-t border-[#8C9D89] pt-0.5 flex items-center justify-between">
+              <span>▲▼ cuộn · 2nd+WINDOW: TBLSET</span>
+            </div>
+          </div>
+
+          <!-- TI View 4: WINDOW / TBLSET -->
+          <div id="tiViewWindow" class="hidden flex-1 flex flex-col justify-between pt-1 text-[10px] font-bold">
+            <div class="grid grid-cols-2 gap-x-2 gap-y-1">
+              <label class="flex items-center justify-between gap-1"><span>Xmin=</span><input id="tiXmin" type="number" step="any" value="-2" class="w-12 bg-white/60 px-1 rounded border border-[#8E9F8B] text-right font-bold" /></label>
+              <label class="flex items-center justify-between gap-1"><span>Xmax=</span><input id="tiXmax" type="number" step="any" value="10" class="w-12 bg-white/60 px-1 rounded border border-[#8E9F8B] text-right font-bold" /></label>
+              <label class="flex items-center justify-between gap-1"><span>Ymin=</span><input id="tiYmin" type="number" step="any" value="-2" class="w-12 bg-white/60 px-1 rounded border border-[#8E9F8B] text-right font-bold" /></label>
+              <label class="flex items-center justify-between gap-1"><span>Ymax=</span><input id="tiYmax" type="number" step="any" value="10" class="w-12 bg-white/60 px-1 rounded border border-[#8E9F8B] text-right font-bold" /></label>
+            </div>
+            <div class="border-t border-[#94A491] pt-1 grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-between gap-1"><span>TblSt=</span><input id="tiTblStart" type="number" step="any" value="0" class="w-12 bg-white/60 px-1 rounded border border-[#8E9F8B] text-right font-bold" /></label>
+              <label class="flex items-center justify-between gap-1"><span>ΔTbl=</span><input id="tiTblStep" type="number" step="any" value="1" class="w-12 bg-white/60 px-1 rounded border border-[#8E9F8B] text-right font-bold" /></label>
+            </div>
+            <div class="text-[8.5px] font-bold opacity-80">Bấm GRAPH để vẽ · 2nd+GRAPH xem bảng</div>
+          </div>
+
+          <!-- TI View 5: CALC / ZOOM Menu -->
+          <div id="tiViewMenu" class="hidden flex-1 flex flex-col justify-start gap-1 pt-1 text-[10.5px] font-extrabold"></div>
+        </div>
+      </div>
+
+      <!-- Authentic TI-84 Top 5 Graphing Keys -->
+      <div class="grid grid-cols-5 gap-1 mb-2">
+        <div class="flex flex-col items-center">
+          <span class="text-[6.5px] font-bold text-sky-400 leading-none mb-0.5">STAT PLOT</span>
+          <button type="button" data-ti-top="y" class="fx-key w-full py-1 rounded bg-[#525864] text-[9px] font-black text-white cursor-pointer">Y=</button>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="text-[6.5px] font-bold text-sky-400 leading-none mb-0.5">TBLSET</span>
+          <button type="button" data-ti-top="window" class="fx-key w-full py-1 rounded bg-[#525864] text-[8px] font-black text-white cursor-pointer">WINDOW</button>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="text-[6.5px] font-bold text-sky-400 leading-none mb-0.5">FORMAT</span>
+          <button type="button" data-ti-top="zoom" class="fx-key w-full py-1 rounded bg-[#525864] text-[8.5px] font-black text-white cursor-pointer">ZOOM</button>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="text-[6.5px] font-bold text-sky-400 leading-none mb-0.5">CALC</span>
+          <button type="button" data-ti-top="trace" class="fx-key w-full py-1 rounded bg-[#525864] text-[8.5px] font-black text-white cursor-pointer">TRACE</button>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="text-[6.5px] font-bold text-sky-400 leading-none mb-0.5">TABLE</span>
+          <button type="button" data-ti-top="graph" class="fx-key w-full py-1 rounded bg-[#525864] text-[8.5px] font-black text-white cursor-pointer">GRAPH</button>
+        </div>
+      </div>
+
+      <!-- TI-84 Control Cluster: 2nd (Blue), X,T,θ,n, DEL, CLEAR + Arrows -->
+      <div class="grid grid-cols-5 gap-1 mb-1.5 items-center">
+        <button id="ti2ndBtn" type="button" data-ti-act="2nd" class="fx-key py-1.5 rounded-md bg-[#3B82F6] text-[10px] font-black text-white cursor-pointer" title="Phím xanh 2nd (dùng chức năng chữ xanh như TABLE, CALC, TBLSET)">2nd</button>
+        <button type="button" data-ti-ins="X" class="fx-key py-1.5 rounded-md bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer" title="Nhập biến X">X,T,θ,n</button>
+        <button type="button" data-ti-act="del" class="fx-key py-1.5 rounded-md bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">DEL</button>
+        <button type="button" data-ti-act="clear" class="fx-key py-1.5 rounded-md bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">CLEAR</button>
+        <div class="grid grid-cols-2 gap-0.5">
+          <button type="button" data-ti-act="up" class="fx-key py-0.5 rounded bg-[#2D3138] text-[8px] font-bold text-zinc-200 cursor-pointer" title="Lên">▲</button>
+          <button type="button" data-ti-act="down" class="fx-key py-0.5 rounded bg-[#2D3138] text-[8px] font-bold text-zinc-200 cursor-pointer" title="Xuống">▼</button>
+        </div>
+      </div>
+
+      <!-- TI-84 Compact Keypad -->
+      <div class="grid grid-cols-5 gap-1">
+        <button type="button" data-ti-ins="(" class="fx-key py-1.5 rounded-md bg-[#2D3138] text-[11px] font-bold text-zinc-100 cursor-pointer">(</button>
+        <button type="button" data-ti-ins="7" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[12px] font-bold text-white cursor-pointer">7</button>
+        <button type="button" data-ti-ins="8" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[12px] font-bold text-white cursor-pointer">8</button>
+        <button type="button" data-ti-ins="9" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[12px] font-bold text-white cursor-pointer">9</button>
+        <button type="button" data-ti-ins="/" class="fx-key py-1.5 rounded-md bg-[#252930] text-[13px] font-bold text-sky-300 cursor-pointer">÷</button>
+
+        <button type="button" data-ti-ins=")" class="fx-key py-1.5 rounded-md bg-[#2D3138] text-[11px] font-bold text-zinc-100 cursor-pointer">)</button>
+        <button type="button" data-ti-ins="4" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[12px] font-bold text-white cursor-pointer">4</button>
+        <button type="button" data-ti-ins="5" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[12px] font-bold text-white cursor-pointer">5</button>
+        <button type="button" data-ti-ins="6" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[12px] font-bold text-white cursor-pointer">6</button>
+        <button type="button" data-ti-ins="*" class="fx-key py-1.5 rounded-md bg-[#252930] text-[13px] font-bold text-sky-300 cursor-pointer">×</button>
+
+        <button type="button" data-ti-ins="^" class="fx-key py-1.5 rounded-md bg-[#2D3138] text-[11px] font-bold text-zinc-100 cursor-pointer">^</button>
+        <button type="button" data-ti-ins="1" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[12px] font-bold text-white cursor-pointer">1</button>
+        <button type="button" data-ti-ins="2" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[12px] font-bold text-white cursor-pointer">2</button>
+        <button type="button" data-ti-ins="3" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[12px] font-bold text-white cursor-pointer">3</button>
+        <button type="button" data-ti-ins="-" class="fx-key py-1.5 rounded-md bg-[#252930] text-[13px] font-bold text-sky-300 cursor-pointer">−</button>
+
+        <button type="button" data-ti-act="intersect" class="fx-key py-1.5 rounded-md bg-[#2D3138] text-[8.5px] font-black text-amber-300 cursor-pointer" title="Tìm giao điểm Y1 & Y2 (5:intersect)">INTER</button>
+        <button type="button" data-ti-ins="0" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[12px] font-bold text-white cursor-pointer">0</button>
+        <button type="button" data-ti-ins="." class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[13px] font-black text-white cursor-pointer">.</button>
+        <button type="button" data-ti-ins="-" class="fx-key py-1.5 rounded-md bg-[#3A3E46] text-[10px] font-bold text-white cursor-pointer">(−)</button>
+        <button type="button" data-ti-ins="+" class="fx-key py-1.5 rounded-md bg-[#252930] text-[13px] font-bold text-sky-300 cursor-pointer">+</button>
+      </div>
+      <button type="button" data-ti-act="enter" class="fx-key mt-1.5 w-full py-1.5 rounded-md bg-[#252930] border border-zinc-600/60 text-[10px] font-black tracking-wider text-sky-300 cursor-pointer">ENTER</button>
+    </div><!-- /calcBodyTi84 -->
   </div>
 
   <!-- ==================== GOOGLE DOCS-STYLE VISUAL EQUATION EDITOR ==================== -->
@@ -3280,6 +3442,398 @@
       });
 
       updateFxIndicators();
+    })();
+
+    // ==================== DUAL CALCULATOR SWITCHER + TI-84 Plus (Canada Math Lab 7.3) ====================
+    (function wireDualCalcAndTi84() {
+      const btnFx = document.getElementById("calcSwitchFx");
+      const btnTi = document.getElementById("calcSwitchTi");
+      const bodyFx = document.getElementById("calcBodyFx300");
+      const bodyTi = document.getElementById("calcBodyTi84");
+
+      function switchCalc(which) {
+        const isTi = which === "ti84";
+        bodyFx.classList.toggle("hidden", isTi);
+        bodyTi.classList.toggle("hidden", !isTi);
+        btnFx.classList.toggle("bg-zinc-700", !isTi);
+        btnFx.classList.toggle("text-white", !isTi);
+        btnFx.classList.toggle("text-zinc-400", isTi);
+        btnTi.classList.toggle("bg-sky-600", isTi);
+        btnTi.classList.toggle("text-white", isTi);
+        btnTi.classList.toggle("text-zinc-400", !isTi);
+        if (isTi) {
+          tiShowView(ti.view);
+        } else {
+          setTimeout(() => document.getElementById("fxExprInput").focus(), 15);
+        }
+      }
+
+      btnFx.addEventListener("click", () => switchCalc("fx300"));
+      btnTi.addEventListener("click", () => switchCalc("ti84"));
+
+      const ti = {
+        view: "y", // "y" | "graph" | "table" | "window" | "menu"
+        second: false,
+        activeInput: document.getElementById("tiY1"),
+        inter: null,
+        traceX: null
+      };
+
+      function tiEvalExpr(raw, xVal) {
+        let s = String(raw || "").trim();
+        if (!s) return NaN;
+        s = s.replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/π/g, "Math.PI")
+             .replace(/√/g, "Math.sqrt").replace(/\^/g, "**");
+        s = s.replace(/(\d|\)|X)\s*(?=(X|\(|Math\.)\b|\()/gi, "$1*");
+        s = s.replace(/\)\s*(?=\d)/g, ")*");
+        const opens = (s.match(/\(/g) || []).length;
+        const closes = (s.match(/\)/g) || []).length;
+        if (opens > closes) s += ")".repeat(opens - closes);
+        const stripped = s.replace(/\b(Math\.(PI|sqrt|abs|sin|cos|tan|log|log10)|x|X)\b/g, "");
+        if (/[^0-9+\-*/().,\s]/.test(stripped)) return NaN;
+        try {
+          const fn = new Function("X", "x", `"use strict"; return (${s});`);
+          const v = fn(xVal, xVal);
+          return typeof v === "number" && Number.isFinite(v) ? v : NaN;
+        } catch (_) {
+          return NaN;
+        }
+      }
+
+      function tiFmt(n) {
+        if (!Number.isFinite(n)) return "ERR";
+        const r = Math.round(n * 1e6) / 1e6;
+        return Math.abs(r) < 1e-9 ? "0" : String(r);
+      }
+
+      function tiFindIntersection() {
+        const y1s = document.getElementById("tiY1").value.trim();
+        const y2s = document.getElementById("tiY2").value.trim();
+        if (!y1s || !y2s) return null;
+        // Exact linear check first (f(0), f(1), f(2))
+        const a0 = tiEvalExpr(y1s, 0), a1 = tiEvalExpr(y1s, 1), a2 = tiEvalExpr(y1s, 2);
+        const b0 = tiEvalExpr(y2s, 0), b1 = tiEvalExpr(y2s, 1), b2 = tiEvalExpr(y2s, 2);
+        const lin1 = Number.isFinite(a0) && Number.isFinite(a1) && Number.isFinite(a2) && Math.abs((a2 - a1) - (a1 - a0)) < 1e-7;
+        const lin2 = Number.isFinite(b0) && Number.isFinite(b1) && Number.isFinite(b2) && Math.abs((b2 - b1) - (b1 - b0)) < 1e-7;
+        if (lin1 && lin2) {
+          const m1 = a1 - a0, m2 = b1 - b0;
+          if (Math.abs(m1 - m2) < 1e-10) {
+            return Math.abs(a0 - b0) < 1e-9 ? { type: "same" } : { type: "parallel" };
+          }
+          const x = (b0 - a0) / (m1 - m2);
+          const y = m1 * x + a0;
+          return { type: "point", x, y };
+        }
+        // Numerical scan + bisection in current window
+        const xmin = parseFloat(document.getElementById("tiXmin").value) || -10;
+        const xmax = parseFloat(document.getElementById("tiXmax").value) || 10;
+        const steps = 200;
+        const dx = (xmax - xmin) / steps;
+        let prevX = xmin, prevD = tiEvalExpr(y1s, prevX) - tiEvalExpr(y2s, prevX);
+        for (let i = 1; i <= steps; i++) {
+          const cx = xmin + i * dx;
+          const cd = tiEvalExpr(y1s, cx) - tiEvalExpr(y2s, cx);
+          if (Number.isFinite(prevD) && Number.isFinite(cd) && prevD * cd <= 0) {
+            let lo = prevX, hi = cx, dLo = prevD;
+            for (let k = 0; k < 40; k++) {
+              const mid = (lo + hi) / 2;
+              const dM = tiEvalExpr(y1s, mid) - tiEvalExpr(y2s, mid);
+              if (dLo * dM <= 0) hi = mid; else { lo = mid; dLo = dM; }
+            }
+            const x = (lo + hi) / 2;
+            return { type: "point", x, y: tiEvalExpr(y1s, x) };
+          }
+          prevX = cx; prevD = cd;
+        }
+        return null;
+      }
+
+      function tiUpdateInd() {
+        document.getElementById("tiInd2nd").style.opacity = ti.second ? "1" : "0.15";
+        const btn = document.getElementById("ti2ndBtn");
+        btn.classList.toggle("ring-2", ti.second);
+        btn.classList.toggle("ring-sky-200", ti.second);
+      }
+
+      function tiDrawGraph(showInter = false) {
+        const canvas = document.getElementById("tiGraphCanvas");
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+        const xmin = parseFloat(document.getElementById("tiXmin").value);
+        const xmax = parseFloat(document.getElementById("tiXmax").value);
+        const ymin = parseFloat(document.getElementById("tiYmin").value);
+        const ymax = parseFloat(document.getElementById("tiYmax").value);
+        const x0 = Number.isFinite(xmin) ? xmin : -10;
+        const x1 = Number.isFinite(xmax) && xmax > x0 ? xmax : x0 + 20;
+        const y0 = Number.isFinite(ymin) ? ymin : -10;
+        const y1 = Number.isFinite(ymax) && ymax > y0 ? ymax : y0 + 20;
+
+        const toPx = (x) => ((x - x0) / (x1 - x0)) * w;
+        const toPy = (y) => h - ((y - y0) / (y1 - y0)) * h;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#C2CEC0";
+        ctx.fillRect(0, 0, w, h);
+
+        // Axes
+        ctx.strokeStyle = "#5A6B5C";
+        ctx.lineWidth = 1;
+        if (y0 <= 0 && y1 >= 0) {
+          const ay = toPy(0);
+          ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(w, ay); ctx.stroke();
+        }
+        if (x0 <= 0 && x1 >= 0) {
+          const ax = toPx(0);
+          ctx.beginPath(); ctx.moveTo(ax, 0); ctx.lineTo(ax, h); ctx.stroke();
+        }
+
+        // Plot Y1, Y2, Y3
+        const defs = [
+          { expr: document.getElementById("tiY1").value.trim(), dash: [], width: 1.8, color: "#101811" },
+          { expr: document.getElementById("tiY2").value.trim(), dash: [4, 2], width: 1.6, color: "#233725" },
+          { expr: document.getElementById("tiY3").value.trim(), dash: [2, 2], width: 1.3, color: "#3B523E" }
+        ];
+        defs.forEach(d => {
+          if (!d.expr) return;
+          ctx.save();
+          ctx.strokeStyle = d.color;
+          ctx.lineWidth = d.width;
+          ctx.setLineDash(d.dash);
+          ctx.beginPath();
+          let started = false;
+          for (let px = 0; px <= w; px += 2) {
+            const x = x0 + (px / w) * (x1 - x0);
+            const y = tiEvalExpr(d.expr, x);
+            if (!Number.isFinite(y) || y < y0 - (y1 - y0) * 2 || y > y1 + (y1 - y0) * 2) {
+              started = false; continue;
+            }
+            const py = toPy(y);
+            if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        const readout = document.getElementById("tiGraphReadout");
+        if (showInter) {
+          const res = tiFindIntersection();
+          ti.inter = res;
+          if (!res) {
+            readout.textContent = "Không thấy giao điểm trong WINDOW";
+          } else if (res.type === "parallel") {
+            readout.textContent = "Vô nghiệm (Song song)";
+          } else if (res.type === "same") {
+            readout.textContent = "Vô số nghiệm (Trùng nhau)";
+          } else {
+            const ix = toPx(res.x), iy = toPy(res.y);
+            if (ix >= -4 && ix <= w + 4 && iy >= -4 && iy <= h + 4) {
+              ctx.strokeStyle = "#111912";
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(ix - 5, iy); ctx.lineTo(ix + 5, iy); ctx.moveTo(ix, iy - 5); ctx.lineTo(ix, iy + 5); ctx.stroke();
+              ctx.fillStyle = "#111912";
+              ctx.beginPath(); ctx.arc(ix, iy, 2.5, 0, Math.PI * 2); ctx.fill();
+            }
+            readout.textContent = `Intersection  X=${tiFmt(res.x)}  Y=${tiFmt(res.y)}`;
+          }
+        } else {
+          readout.textContent = "Bấm INTER hoặc 2nd+TRACE→5";
+        }
+      }
+
+      function tiRenderTable() {
+        const y1s = document.getElementById("tiY1").value.trim();
+        const y2s = document.getElementById("tiY2").value.trim();
+        const start = parseFloat(document.getElementById("tiTblStart").value);
+        const step = parseFloat(document.getElementById("tiTblStep").value);
+        const st = Number.isFinite(start) ? start : 0;
+        const dt = Number.isFinite(step) && step !== 0 ? step : 1;
+        const tbody = document.getElementById("tiTableBody");
+        const rows = [];
+        for (let i = 0; i < 7; i++) {
+          const x = Math.round((st + i * dt) * 1e6) / 1e6;
+          const v1 = y1s ? tiEvalExpr(y1s, x) : NaN;
+          const v2 = y2s ? tiEvalExpr(y2s, x) : NaN;
+          const match = Number.isFinite(v1) && Number.isFinite(v2) && Math.abs(v1 - v2) < 1e-6;
+          rows.push(`
+            <tr class="border-b border-[#A7B6A3] ${match ? 'bg-[#1A221B]/22 font-black' : ''}">
+              <td class="px-1 text-left">${tiFmt(x)}</td>
+              <td class="px-1">${y1s ? tiFmt(v1) : '—'}</td>
+              <td class="px-1">${y2s ? tiFmt(v2) : '—'}</td>
+            </tr>
+          `);
+        }
+        tbody.innerHTML = rows.join("");
+      }
+
+      function tiShowMenu(type) {
+        ti.view = "menu";
+        ["tiViewY", "tiViewGraph", "tiViewTable", "tiViewWindow"].forEach(id => document.getElementById(id).classList.add("hidden"));
+        const menuEl = document.getElementById("tiViewMenu");
+        menuEl.classList.remove("hidden");
+        const title = document.getElementById("tiScreenTitle");
+        if (type === "calc") {
+          title.textContent = "CALCULATE";
+          menuEl.innerHTML = `
+            <button type="button" data-ti-mact="inter" class="px-1.5 py-1 rounded bg-[#1A221B]/18 hover:bg-[#1A221B]/30 text-left cursor-pointer">5: intersect (Tìm giao điểm)</button>
+            <button type="button" data-ti-mact="table" class="px-1.5 py-1 rounded bg-[#1A221B]/10 hover:bg-[#1A221B]/25 text-left cursor-pointer">→ Xem bảng TABLE (X | Y1 | Y2)</button>
+          `;
+        } else {
+          title.textContent = "ZOOM";
+          menuEl.innerHTML = `
+            <button type="button" data-ti-mact="zstd" class="px-1.5 py-1 rounded bg-[#1A221B]/12 hover:bg-[#1A221B]/28 text-left cursor-pointer">6: ZStandard (−10 đến 10)</button>
+            <button type="button" data-ti-mact="zfit" class="px-1.5 py-1 rounded bg-[#1A221B]/18 hover:bg-[#1A221B]/30 text-left cursor-pointer">0: ZoomFit (Tự căn giao điểm)</button>
+          `;
+        }
+        menuEl.querySelectorAll("[data-ti-mact]").forEach(b => {
+          b.addEventListener("click", () => {
+            const a = b.dataset.tiMact;
+            if (a === "inter") { tiShowView("graph", true); }
+            else if (a === "table") { tiShowView("table"); }
+            else if (a === "zstd") {
+              document.getElementById("tiXmin").value = -10;
+              document.getElementById("tiXmax").value = 10;
+              document.getElementById("tiYmin").value = -10;
+              document.getElementById("tiYmax").value = 10;
+              tiShowView("graph", true);
+            } else if (a === "zfit") {
+              const inter = tiFindIntersection();
+              if (inter && inter.type === "point") {
+                const spanX = Math.max(6, Math.abs(inter.x) * 1.4);
+                const spanY = Math.max(6, Math.abs(inter.y) * 1.4);
+                document.getElementById("tiXmin").value = Math.round((inter.x - spanX) * 10) / 10;
+                document.getElementById("tiXmax").value = Math.round((inter.x + spanX) * 10) / 10;
+                document.getElementById("tiYmin").value = Math.round((inter.y - spanY) * 10) / 10;
+                document.getElementById("tiYmax").value = Math.round((inter.y + spanY) * 10) / 10;
+              }
+              tiShowView("graph", true);
+            }
+          });
+        });
+      }
+
+      function tiShowView(view, showInter = false) {
+        ti.view = view;
+        document.getElementById("tiViewY").classList.toggle("hidden", view !== "y");
+        document.getElementById("tiViewGraph").classList.toggle("hidden", view !== "graph");
+        document.getElementById("tiViewTable").classList.toggle("hidden", view !== "table");
+        document.getElementById("tiViewWindow").classList.toggle("hidden", view !== "window");
+        document.getElementById("tiViewMenu").classList.toggle("hidden", view !== "menu");
+        const titles = { y: "Y= EDITOR", graph: "GRAPH", table: "TABLE", window: "WINDOW / TBLSET" };
+        if (titles[view]) document.getElementById("tiScreenTitle").textContent = titles[view];
+        if (view === "graph") tiDrawGraph(showInter);
+        else if (view === "table") tiRenderTable();
+        else if (view === "y") setTimeout(() => (ti.activeInput || document.getElementById("tiY1")).focus(), 10);
+      }
+
+      document.querySelectorAll(".ti-y-in").forEach(inp => {
+        inp.addEventListener("focus", () => { ti.activeInput = inp; });
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); tiShowView("graph", true); } });
+      });
+
+      document.querySelectorAll("[data-ti-top]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.tiTop;
+          const s = ti.second;
+          ti.second = false;
+          tiUpdateInd();
+          if (k === "y") tiShowView("y");
+          else if (k === "window") tiShowView("window");
+          else if (k === "zoom") tiShowMenu("zoom");
+          else if (k === "trace") {
+            if (s) tiShowMenu("calc");
+            else tiShowView("graph", true);
+          } else if (k === "graph") {
+            if (s) tiShowView("table");
+            else tiShowView("graph", false);
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-ti-ins]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (ti.view === "menu") {
+            const v = btn.dataset.tiIns;
+            if (v === "5") { tiShowView("graph", true); return; }
+            if (v === "6") {
+              document.getElementById("tiXmin").value = -10; document.getElementById("tiXmax").value = 10;
+              document.getElementById("tiYmin").value = -10; document.getElementById("tiYmax").value = 10;
+              tiShowView("graph", true); return;
+            }
+            if (v === "0") {
+              const inter = tiFindIntersection();
+              if (inter && inter.type === "point") {
+                const spanX = Math.max(6, Math.abs(inter.x) * 1.4);
+                const spanY = Math.max(6, Math.abs(inter.y) * 1.4);
+                document.getElementById("tiXmin").value = Math.round((inter.x - spanX) * 10) / 10;
+                document.getElementById("tiXmax").value = Math.round((inter.x + spanX) * 10) / 10;
+                document.getElementById("tiYmin").value = Math.round((inter.y - spanY) * 10) / 10;
+                document.getElementById("tiYmax").value = Math.round((inter.y + spanY) * 10) / 10;
+              }
+              tiShowView("graph", true); return;
+            }
+            return;
+          }
+          if (ti.view !== "y") tiShowView("y");
+          const inp = ti.activeInput || document.getElementById("tiY1");
+          const txt = btn.dataset.tiIns;
+          const st = inp.selectionStart ?? inp.value.length;
+          const en = inp.selectionEnd ?? inp.value.length;
+          inp.value = inp.value.slice(0, st) + txt + inp.value.slice(en);
+          inp.focus();
+          inp.setSelectionRange(st + txt.length, st + txt.length);
+        });
+      });
+
+      document.querySelectorAll("[data-ti-act]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const act = btn.dataset.tiAct;
+          if (act === "2nd") { ti.second = !ti.second; tiUpdateInd(); return; }
+          if (act === "intersect") { ti.second = false; tiUpdateInd(); tiShowView("graph", true); return; }
+          if (act === "enter") {
+            ti.second = false; tiUpdateInd();
+            if (ti.view === "y" || ti.view === "window") tiShowView("graph", true);
+            else if (ti.view === "graph") tiDrawGraph(true);
+            else if (ti.view === "table") tiRenderTable();
+            return;
+          }
+          if (act === "clear") {
+            if (ti.view === "y") {
+              const inp = ti.activeInput || document.getElementById("tiY1");
+              inp.value = "";
+              inp.focus();
+            } else {
+              tiShowView("y");
+            }
+            return;
+          }
+          if (act === "del" && ti.view === "y") {
+            const inp = ti.activeInput || document.getElementById("tiY1");
+            const st = inp.selectionStart ?? inp.value.length;
+            if (st > 0) {
+              inp.value = inp.value.slice(0, st - 1) + inp.value.slice(st);
+              inp.setSelectionRange(st - 1, st - 1);
+            }
+            inp.focus();
+            return;
+          }
+          if (act === "up" || act === "down") {
+            if (ti.view === "table") {
+              const stEl = document.getElementById("tiTblStart");
+              const dt = parseFloat(document.getElementById("tiTblStep").value) || 1;
+              stEl.value = Math.round(((parseFloat(stEl.value) || 0) + (act === "up" ? -dt : dt)) * 1e6) / 1e6;
+              tiRenderTable();
+            } else if (ti.view === "y") {
+              const list = [document.getElementById("tiY1"), document.getElementById("tiY2"), document.getElementById("tiY3")];
+              const idx = Math.max(0, list.indexOf(ti.activeInput));
+              const next = list[(idx + (act === "down" ? 1 : 2)) % 3];
+              ti.activeInput = next;
+              next.focus();
+            }
+          }
+        });
+      });
+
+      tiUpdateInd();
     })();
 
     // Boot
