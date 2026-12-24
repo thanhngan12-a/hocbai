@@ -58,24 +58,29 @@
     }
     math-field.gdocs-math::part(menu-toggle) { display: none; }
     .mt-tpl-btn .katex { font-size: 1.02em; }
-    /* TI-84 Plus (Canada) Handheld Graphing Calculator */
-    .ti84-shell {
-      background: linear-gradient(180deg, #272B36 0%, #1B1E27 100%);
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.38), inset 0 1px 0 rgba(255,255,255,0.12);
+    /* CASIO fx-300MS (2nd edition) Compact Handheld Calculator */
+    .fx300-shell {
+      background: linear-gradient(180deg, #2D3035 0%, #202226 100%);
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.42), inset 0 1px 0 rgba(255,255,255,0.1);
     }
-    .ti84-lcd {
-      background: #D8E4CE;
-      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.25);
+    .fx300-solar {
+      background: repeating-linear-gradient(90deg, #3A2E28 0px, #3A2E28 16px, #241C18 16px, #241C18 17px);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.65);
+    }
+    .fx300-lcd {
+      background: linear-gradient(180deg, #B8C4B5 0%, #C5D0C2 100%);
+      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.34);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: #162218;
+      color: #1A221B;
     }
-    .ti-key {
+    .fx-key {
       user-select: none;
-      transition: transform 0.06s ease, filter 0.1s ease;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.05s ease, filter 0.1s ease;
+      box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
-    .ti-key:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
-    .ti-key:hover { filter: brightness(1.09); }
+    .fx-key:active { transform: translateY(1px); box-shadow: 0 0.5px 0 rgba(0,0,0,0.55); }
+    .fx-key:hover { filter: brightness(1.14); }
+    .fx-lbl-s { color: #D9C46C; font-size: 8px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
@@ -165,10 +170,10 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <!-- TI-84 Plus (Canada) Calculator Toggle -->
-          <button id="toggleCalcBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer transition flex items-center gap-1.5" title="Máy tính cầm tay TI-84 Plus (Canada) · Phím Alt+C">
+          <!-- CASIO fx-300MS (Canada) Calculator Toggle -->
+          <button id="toggleCalcBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 text-slate-700 text-xs font-semibold whitespace-nowrap cursor-pointer transition flex items-center gap-1.5" title="Máy tính cầm tay CASIO fx-300MS · Phím Alt+C">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/></svg>
-            <span>TI-84</span>
+            <span>fx-300MS</span>
           </button>
 
           <!-- Layout Mode Toggle -->
@@ -268,188 +273,218 @@
     </div>
   </div>
 
-  <!-- ==================== TI-84 PLUS (CANADA) FLOATING GRAPHING CALCULATOR ==================== -->
-  <div id="ti84Panel" class="hidden fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 w-[332px] max-w-[calc(100vw-1.5rem)] ti84-shell rounded-[26px] border border-slate-700/80 p-3 text-white select-none">
-    <!-- Top Drag Bar & Brand -->
-    <div id="ti84DragHandle" class="flex items-center justify-between px-1.5 pb-2 cursor-move">
-      <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-        <span class="text-[11px] font-black tracking-wider text-slate-200">TI-84 Plus</span>
-        <span class="px-1.5 py-0.5 rounded bg-slate-700/90 text-[9px] font-bold text-sky-300 tracking-wide">CANADA</span>
+  <!-- ==================== CASIO fx-300MS (2nd edition) COMPACT CALCULATOR ==================== -->
+  <div id="fx300Panel" class="hidden fixed top-[68px] right-4 sm:right-6 z-40 w-[274px] max-w-[calc(100vw-1.5rem)] fx300-shell rounded-[22px] border border-zinc-700/90 px-3 pt-2.5 pb-3 text-white select-none">
+    <!-- Top Brand + Solar Panel + Drag Handle -->
+    <div id="fx300DragHandle" class="flex items-start justify-between gap-2 pb-1.5 cursor-move">
+      <div class="leading-none">
+        <div class="text-[13px] font-black tracking-[0.12em] text-zinc-200">CASIO</div>
+        <div class="text-[10px] italic font-semibold text-zinc-400 mt-0.5">fx-300MS</div>
+        <div class="text-[8px] font-bold tracking-[0.18em] text-zinc-300 mt-0.5">S-V.P.A.M.</div>
       </div>
-      <div class="flex items-center gap-1">
-        <button id="ti84AngleBtn" type="button" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[10px] font-bold text-amber-300 cursor-pointer" title="Chuyển chế độ Độ (DEG) / Radian (RAD)">DEG</button>
-        <button id="ti84CloseBtn" type="button" class="w-6 h-6 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-xs font-bold cursor-pointer" title="Đóng máy tính (Esc)">✕</button>
-      </div>
-    </div>
-
-    <!-- LCD Bezel & Screen -->
-    <div class="rounded-2xl bg-[#12151C] p-2 border border-slate-700/70 mb-2.5">
-      <div class="ti84-lcd rounded-xl overflow-hidden border border-slate-900/40">
-        <!-- LCD Status Bar -->
-        <div class="px-2 py-0.5 bg-[#B8C8AC] border-b border-[#9EB092] flex items-center justify-between text-[9px] font-bold text-[#253528]">
-          <span id="ti84ModeBadge">NORMAL · CALC</span>
-          <span id="ti84StatusRight">DEG · REAL</span>
+      <div class="flex flex-col items-end gap-1">
+        <div class="flex items-center gap-1.5">
+          <div class="fx300-solar w-[88px] h-[22px] rounded border border-zinc-800"></div>
+          <button id="fx300CloseBtn" type="button" class="w-5 h-5 rounded-md bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center text-[10px] font-bold cursor-pointer" title="Đóng máy tính (Esc)">✕</button>
         </div>
-
-        <!-- Screen 1: Home Scientific Calc -->
-        <div id="ti84ScreenHome" class="h-[196px] p-2 flex flex-col justify-between">
-          <div id="ti84History" class="flex-1 overflow-y-auto custom-scroll space-y-1 text-xs leading-tight"></div>
-          <div class="pt-1 border-t border-[#A6B89A] flex items-center gap-1">
-            <span class="text-[11px] font-black text-[#334B38]">&gt;</span>
-            <input id="ti84ExprInput" type="text" autocomplete="off" spellcheck="false" placeholder="VD: (-5/9)*(9/5) hoặc 2^5" class="w-full bg-transparent text-sm font-bold text-[#0F1B11] placeholder-[#687A6B] focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- Screen 2: Y= Equation Editor -->
-        <div id="ti84ScreenYeq" class="hidden h-[196px] p-2 flex flex-col justify-between text-xs">
-          <div class="flex items-center justify-between text-[10px] font-extrabold text-[#2B3D2F] pb-1 border-b border-[#A6B89A]">
-            <span>Plot1  Plot2  Plot3</span>
-            <span class="text-[9px] font-semibold">Nhập theo ẩn X</span>
-          </div>
-          <div class="space-y-1.5 my-auto py-1">
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
-              <span class="font-extrabold text-[11px] shrink-0">\Y1=</span>
-              <input data-y-idx="0" type="text" spellcheck="false" value="-X/2+4" placeholder="VD: -X/2+4" class="ti-y-input flex-1 bg-white/55 px-1.5 py-0.5 rounded text-xs font-bold text-[#0F1B11] border border-[#9EB092] focus:bg-white/85 focus:outline-none" />
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
-              <span class="font-extrabold text-[11px] shrink-0">\Y2=</span>
-              <input data-y-idx="1" type="text" spellcheck="false" value="-3X/4+5" placeholder="VD: -3X/4+5" class="ti-y-input flex-1 bg-white/55 px-1.5 py-0.5 rounded text-xs font-bold text-[#0F1B11] border border-[#9EB092] focus:bg-white/85 focus:outline-none" />
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
-              <span class="font-extrabold text-[11px] shrink-0">\Y3=</span>
-              <input data-y-idx="2" type="text" spellcheck="false" value="" placeholder="Hàm thứ 3 (tùy chọn)" class="ti-y-input flex-1 bg-white/55 px-1.5 py-0.5 rounded text-xs font-bold text-[#0F1B11] border border-[#9EB092] focus:bg-white/85 focus:outline-none" />
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-violet-600 shrink-0"></span>
-              <span class="font-extrabold text-[11px] shrink-0">\Y4=</span>
-              <input data-y-idx="3" type="text" spellcheck="false" value="" placeholder="Hàm thứ 4 (tùy chọn)" class="ti-y-input flex-1 bg-white/55 px-1.5 py-0.5 rounded text-xs font-bold text-[#0F1B11] border border-[#9EB092] focus:bg-white/85 focus:outline-none" />
-            </div>
-          </div>
-          <div class="flex items-center justify-between text-[10px] pt-1 border-t border-[#A6B89A]">
-            <button id="ti84ClearYBtn" type="button" class="underline font-bold cursor-pointer hover:text-rose-800">Xóa hết Y=</button>
-            <span class="font-semibold">Bấm GRAPH hoặc TABLE →</span>
-          </div>
-        </div>
-
-        <!-- Screen 3: WINDOW Settings -->
-        <div id="ti84ScreenWindow" class="hidden h-[196px] p-2 flex flex-col justify-between text-xs">
-          <div class="text-[10px] font-extrabold text-[#2B3D2F] pb-1 border-b border-[#A6B89A]">WINDOW</div>
-          <div class="grid grid-cols-2 gap-x-2 gap-y-1.5 my-auto py-1 text-[11px] font-bold">
-            <label class="flex items-center justify-between gap-1">Xmin=<input id="tiWinXmin" type="number" step="any" value="-10" class="w-16 bg-white/60 px-1 py-0.5 rounded border border-[#9EB092] text-right font-bold" /></label>
-            <label class="flex items-center justify-between gap-1">Ymin=<input id="tiWinYmin" type="number" step="any" value="-10" class="w-16 bg-white/60 px-1 py-0.5 rounded border border-[#9EB092] text-right font-bold" /></label>
-            <label class="flex items-center justify-between gap-1">Xmax=<input id="tiWinXmax" type="number" step="any" value="10" class="w-16 bg-white/60 px-1 py-0.5 rounded border border-[#9EB092] text-right font-bold" /></label>
-            <label class="flex items-center justify-between gap-1">Ymax=<input id="tiWinYmax" type="number" step="any" value="10" class="w-16 bg-white/60 px-1 py-0.5 rounded border border-[#9EB092] text-right font-bold" /></label>
-            <label class="flex items-center justify-between gap-1">Xscl=<input id="tiWinXscl" type="number" step="any" value="2" class="w-16 bg-white/60 px-1 py-0.5 rounded border border-[#9EB092] text-right font-bold" /></label>
-            <label class="flex items-center justify-between gap-1">Yscl=<input id="tiWinYscl" type="number" step="any" value="2" class="w-16 bg-white/60 px-1 py-0.5 rounded border border-[#9EB092] text-right font-bold" /></label>
-          </div>
-          <div class="flex items-center justify-between gap-1 pt-1 border-t border-[#A6B89A]">
-            <button id="tiZoomStdBtn" type="button" class="px-1.5 py-0.5 rounded bg-[#B8C8AC] hover:bg-[#A6B89A] text-[10px] font-extrabold cursor-pointer">ZStandard</button>
-            <button id="tiZoomInBtn" type="button" class="px-1.5 py-0.5 rounded bg-[#B8C8AC] hover:bg-[#A6B89A] text-[10px] font-extrabold cursor-pointer">Zoom +</button>
-            <button id="tiZoomOutBtn" type="button" class="px-1.5 py-0.5 rounded bg-[#B8C8AC] hover:bg-[#A6B89A] text-[10px] font-extrabold cursor-pointer">Zoom −</button>
-            <button id="tiZoomApplyBtn" type="button" class="px-2 py-0.5 rounded bg-[#253528] text-[#D8E4CE] text-[10px] font-extrabold cursor-pointer">Vẽ →</button>
-          </div>
-        </div>
-
-        <!-- Screen 4: GRAPH + Intersect + Trace -->
-        <div id="ti84ScreenGraph" class="hidden h-[196px] flex flex-col">
-          <div class="relative flex-1 bg-[#DCE8D3]">
-            <canvas id="ti84GraphCanvas" width="286" height="168" class="w-full h-full block cursor-crosshair"></canvas>
-          </div>
-          <div id="ti84GraphFooter" class="px-2 py-0.5 bg-[#B8C8AC] border-t border-[#9EB092] text-[10px] font-extrabold text-[#162218] truncate">
-            Bấm INTERSECT tìm giao điểm · Click đồ thị để Trace
-          </div>
-        </div>
-
-        <!-- Screen 5: TABLE (X | Y1 | Y2) -->
-        <div id="ti84ScreenTable" class="hidden h-[196px] p-1.5 flex flex-col text-[11px]">
-          <div class="flex items-center justify-between gap-1 pb-1 mb-1 border-b border-[#A6B89A] text-[10px] font-bold">
-            <div class="flex items-center gap-1">
-              <span>Start</span><input id="tiTblStart" type="number" step="any" value="0" class="w-11 bg-white/60 px-1 rounded border border-[#9EB092] text-right font-bold" />
-              <span>Δ</span><input id="tiTblStep" type="number" step="any" value="1" class="w-10 bg-white/60 px-1 rounded border border-[#9EB092] text-right font-bold" />
-            </div>
-            <div class="flex items-center gap-1">
-              <button id="tiTblUpBtn" type="button" class="px-1.5 rounded bg-[#B8C8AC] hover:bg-[#A6B89A] font-black cursor-pointer">▲</button>
-              <button id="tiTblDownBtn" type="button" class="px-1.5 rounded bg-[#B8C8AC] hover:bg-[#A6B89A] font-black cursor-pointer">▼</button>
-            </div>
-          </div>
-          <div class="flex-1 overflow-y-auto custom-scroll">
-            <table class="w-full text-right border-collapse tabular-nums">
-              <thead>
-                <tr class="border-b border-[#9EB092] text-[10px] font-black">
-                  <th class="py-0.5 px-1 text-left">X</th>
-                  <th class="py-0.5 px-1 text-blue-800">Y1</th>
-                  <th class="py-0.5 px-1 text-rose-800">Y2</th>
-                </tr>
-              </thead>
-              <tbody id="ti84TableBody" class="font-bold"></tbody>
-            </table>
-          </div>
-        </div>
+        <span class="text-[8px] text-zinc-400 font-semibold pr-6">2nd edition</span>
       </div>
     </div>
 
-    <!-- Top Row: 5 Classic TI-84 Graphing Function Keys -->
-    <div class="grid grid-cols-5 gap-1.5 mb-2">
-      <button type="button" data-ti-screen="yeq" class="ti-mode-key ti-key py-1 rounded-md bg-slate-600 text-[10px] font-extrabold text-white cursor-pointer">Y=</button>
-      <button type="button" data-ti-screen="window" class="ti-mode-key ti-key py-1 rounded-md bg-slate-600 text-[10px] font-extrabold text-white cursor-pointer">WINDOW</button>
-      <button type="button" data-ti-act="intersect" class="ti-key py-1 rounded-md bg-sky-600 text-[9px] font-extrabold text-white cursor-pointer" title="2nd → TRACE → 5: Intersect (Tìm giao điểm Y1 & Y2)">INTERSECT</button>
-      <button type="button" data-ti-screen="table" class="ti-mode-key ti-key py-1 rounded-md bg-slate-600 text-[10px] font-extrabold text-white cursor-pointer" title="2nd → GRAPH (Bảng giá trị X, Y1, Y2)">TABLE</button>
-      <button type="button" data-ti-screen="graph" class="ti-mode-key ti-key py-1 rounded-md bg-slate-600 text-[10px] font-extrabold text-white cursor-pointer">GRAPH</button>
+    <!-- 2-Line S-V.P.A.M. LCD Screen -->
+    <div class="rounded-lg bg-[#16181B] p-1.5 border border-zinc-700/70 mb-2">
+      <div class="fx300-lcd rounded px-2 py-1 h-[64px] flex flex-col justify-between overflow-hidden">
+        <!-- Micro Status Indicators -->
+        <div class="flex items-center justify-between text-[8px] font-black tracking-wider text-[#2A362B] leading-none">
+          <div class="flex items-center gap-1.5">
+            <span id="fxIndShift" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">S</span>
+            <span id="fxIndHyp" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">HYP</span>
+            <span id="fxIndMem" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">M</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="fxIndAngle" class="px-1 rounded bg-[#1A221B]/15">D</span>
+            <span id="fxIndHist" class="opacity-35">▲▼</span>
+          </div>
+        </div>
+        <!-- Line 1: Expression Input -->
+        <input id="fxExprInput" type="text" autocomplete="off" spellcheck="false" placeholder="0" class="w-full bg-transparent text-[13px] font-bold text-[#141D15] placeholder-[#5B685C] focus:outline-none leading-tight tracking-tight" />
+        <!-- Line 2: Result Display -->
+        <div id="fxResultDisplay" class="text-right text-[18px] font-black text-[#111912] leading-none tracking-tight truncate">0.</div>
+      </div>
     </div>
 
-    <!-- Scientific & Utility Row -->
-    <div class="grid grid-cols-5 gap-1.5 mb-1.5">
-      <button type="button" data-ti-screen="home" class="ti-mode-key ti-key py-1.5 rounded-lg bg-sky-500 text-[10px] font-black text-white cursor-pointer" title="Quay về màn hình tính toán (QUIT)">CALC</button>
-      <button type="button" data-ti-act="frac" class="ti-key py-1.5 rounded-lg bg-indigo-500 text-[10px] font-extrabold text-white cursor-pointer" title="MATH → 1: ►Frac (Đổi số thập phân sang phân số)">►Frac</button>
-      <button type="button" data-ti-ins="X" class="ti-key py-1.5 rounded-lg bg-slate-700 text-[10px] font-bold text-sky-200 cursor-pointer" title="Biến X">X,T,θ</button>
-      <button type="button" data-ti-act="del" class="ti-key py-1.5 rounded-lg bg-slate-700 text-[10px] font-bold text-amber-200 cursor-pointer">DEL</button>
-      <button type="button" data-ti-act="clear" class="ti-key py-1.5 rounded-lg bg-rose-600/90 text-[10px] font-extrabold text-white cursor-pointer">CLEAR</button>
+    <!-- Top Control Cluster: SHIFT, ALPHA, REPLAY D-Pad, MODE, ON -->
+    <div class="grid grid-cols-6 items-center gap-1 mb-1.5">
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">SHIFT</span>
+        <button id="fxShiftBtn" type="button" data-fx-act="shift" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer"></button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="text-[8px] font-bold text-rose-400/90 leading-none mb-0.5">ALPHA</span>
+        <button type="button" data-fx-act="ans" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer" title="Chèn Ans"></button>
+      </div>
+
+      <!-- 4-Way REPLAY D-Pad (spans 2 cols) -->
+      <div class="col-span-2 flex items-center justify-center">
+        <div class="relative w-[68px] h-[44px] rounded-full bg-[#1B1D21] border border-zinc-700/80 shadow-inner">
+          <button type="button" data-fx-act="up" class="absolute top-0.5 left-1/2 -translate-x-1/2 w-5 h-3.5 text-[8px] text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer" title="Phép tính trước">▲</button>
+          <button type="button" data-fx-act="down" class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-5 h-3.5 text-[8px] text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer" title="Phép tính sau">▼</button>
+          <button type="button" data-fx-act="left" class="absolute left-1 top-1/2 -translate-y-1/2 w-4 h-5 text-[8px] text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer" title="Trái">◄</button>
+          <button type="button" data-fx-act="right" class="absolute right-1 top-1/2 -translate-y-1/2 w-4 h-5 text-[8px] text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer" title="Phải">►</button>
+          <span class="absolute inset-0 flex items-center justify-center text-[6px] font-bold text-zinc-500 pointer-events-none">REPLAY</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center">
+        <span class="text-[8px] font-bold text-zinc-300 leading-none mb-0.5">MODE</span>
+        <button type="button" data-fx-act="mode" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer" title="Đổi DEG / RAD"></button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="text-[8px] font-bold text-zinc-300 leading-none mb-0.5">ON</span>
+        <button type="button" data-fx-act="ac" class="fx-key w-7 h-5 rounded-full bg-[#3A3E46] border border-zinc-600/60 cursor-pointer" title="Bật / Xóa sạch"></button>
+      </div>
     </div>
 
-    <!-- Scientific Functions Row -->
-    <div class="grid grid-cols-5 gap-1.5 mb-1.5">
-      <button type="button" data-ti-ins="sin(" class="ti-key py-1 rounded-lg bg-[#323846] text-[10px] font-bold text-slate-200 cursor-pointer">sin</button>
-      <button type="button" data-ti-ins="cos(" class="ti-key py-1 rounded-lg bg-[#323846] text-[10px] font-bold text-slate-200 cursor-pointer">cos</button>
-      <button type="button" data-ti-ins="tan(" class="ti-key py-1 rounded-lg bg-[#323846] text-[10px] font-bold text-slate-200 cursor-pointer">tan</button>
-      <button type="button" data-ti-ins="^" class="ti-key py-1 rounded-lg bg-[#323846] text-[11px] font-bold text-slate-200 cursor-pointer">^</button>
-      <button type="button" data-ti-ins="π" class="ti-key py-1 rounded-lg bg-[#323846] text-[11px] font-bold text-slate-200 cursor-pointer">π</button>
+    <!-- Scientific Keys: 4 Rows x 6 Columns (Exact fx-300MS Layout) -->
+    <div class="grid grid-cols-6 gap-x-1 gap-y-1 mb-2">
+      <!-- Row 1 -->
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">x!</span>
+        <button type="button" data-fx-key="inv" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">x⁻¹</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">nPr</span>
+        <button type="button" data-fx-key="ncr" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">nCr</button>
+      </div>
+      <div class="col-span-2"></div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">|x|</span>
+        <button type="button" data-fx-key="abs" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">Pol(</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">∛</span>
+        <button type="button" data-fx-key="cube" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">x³</button>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">d/c</span>
+        <button type="button" data-fx-key="frac" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[8.5px] font-bold text-zinc-100 cursor-pointer" title="Nhập phân số hoặc đổi thập phân ↔ phân số">a b/c</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-key="sqrt" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer">√</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-key="sq" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">x²</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">ˣ√</span>
+        <button type="button" data-fx-key="pow" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer">^</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">10ˣ</span>
+        <button type="button" data-fx-key="log" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">log</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">eˣ</span>
+        <button type="button" data-fx-key="ln" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">ln</button>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-key="neg" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">(−)</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">°</span>
+        <button type="button" data-fx-key="dms" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[8.5px] font-bold text-zinc-100 cursor-pointer">° ' "</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-act="hyp" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer">hyp</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">sin⁻¹</span>
+        <button type="button" data-fx-key="sin" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">sin</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">cos⁻¹</span>
+        <button type="button" data-fx-key="cos" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">cos</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">tan⁻¹</span>
+        <button type="button" data-fx-key="tan" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9.5px] font-bold text-zinc-100 cursor-pointer">tan</button>
+      </div>
+
+      <!-- Row 4 -->
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">STO</span>
+        <button type="button" data-fx-act="rcl" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer" title="Gọi bộ nhớ M (SHIFT: Lưu M)">RCL</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-key="eng" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer" title="Đổi dạng khoa học">ENG</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-ins="(" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer">(</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-ins=")" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer">)</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">&nbsp;</span>
+        <button type="button" data-fx-ins="," class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[10px] font-bold text-zinc-100 cursor-pointer">,</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">M−</span>
+        <button type="button" data-fx-act="mplus" class="fx-key w-full py-0.5 rounded bg-[#2D3138] text-[9px] font-bold text-zinc-100 cursor-pointer" title="Cộng vào nhớ M (SHIFT: M−)">M+</button>
+      </div>
     </div>
 
-    <!-- Main TI-84 Keypad Grid -->
+    <!-- Main Numeric Keypad: 4 Rows x 5 Columns (Exact fx-300MS with Pink DEL & AC) -->
     <div class="grid grid-cols-5 gap-1.5">
-      <button type="button" data-ti-ins="^2" class="ti-key py-1.5 rounded-lg bg-[#323846] text-[11px] font-bold text-slate-200 cursor-pointer">x²</button>
-      <button type="button" data-ti-ins="sqrt(" class="ti-key py-1.5 rounded-lg bg-[#323846] text-[11px] font-bold text-slate-200 cursor-pointer">√(</button>
-      <button type="button" data-ti-ins="(" class="ti-key py-1.5 rounded-lg bg-[#323846] text-xs font-bold text-slate-200 cursor-pointer">(</button>
-      <button type="button" data-ti-ins=")" class="ti-key py-1.5 rounded-lg bg-[#323846] text-xs font-bold text-slate-200 cursor-pointer">)</button>
-      <button type="button" data-ti-ins="/" class="ti-key py-1.5 rounded-lg bg-[#3E4658] text-sm font-black text-sky-200 cursor-pointer">÷</button>
+      <button type="button" data-fx-ins="7" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">7</button>
+      <button type="button" data-fx-ins="8" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">8</button>
+      <button type="button" data-fx-ins="9" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">9</button>
+      <button type="button" data-fx-act="del" class="fx-key py-1.5 rounded-md bg-[#343840] text-[11px] font-extrabold text-rose-400 cursor-pointer">DEL</button>
+      <button type="button" data-fx-act="ac" class="fx-key py-1.5 rounded-md bg-[#343840] text-[11px] font-extrabold text-rose-400 cursor-pointer">AC</button>
 
-      <button type="button" data-ti-ins="log(" class="ti-key py-1.5 rounded-lg bg-[#323846] text-[10px] font-bold text-slate-200 cursor-pointer">LOG</button>
-      <button type="button" data-ti-ins="7" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">7</button>
-      <button type="button" data-ti-ins="8" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">8</button>
-      <button type="button" data-ti-ins="9" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">9</button>
-      <button type="button" data-ti-ins="*" class="ti-key py-1.5 rounded-lg bg-[#3E4658] text-sm font-black text-sky-200 cursor-pointer">×</button>
+      <button type="button" data-fx-ins="4" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">4</button>
+      <button type="button" data-fx-ins="5" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">5</button>
+      <button type="button" data-fx-ins="6" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">6</button>
+      <button type="button" data-fx-ins="×" class="fx-key py-1.5 rounded-md bg-[#343840] text-[14px] font-bold text-zinc-100 cursor-pointer">×</button>
+      <button type="button" data-fx-ins="÷" class="fx-key py-1.5 rounded-md bg-[#343840] text-[14px] font-bold text-zinc-100 cursor-pointer">÷</button>
 
-      <button type="button" data-ti-ins="ln(" class="ti-key py-1.5 rounded-lg bg-[#323846] text-[10px] font-bold text-slate-200 cursor-pointer">LN</button>
-      <button type="button" data-ti-ins="4" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">4</button>
-      <button type="button" data-ti-ins="5" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">5</button>
-      <button type="button" data-ti-ins="6" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">6</button>
-      <button type="button" data-ti-ins="-" class="ti-key py-1.5 rounded-lg bg-[#3E4658] text-sm font-black text-sky-200 cursor-pointer">−</button>
+      <button type="button" data-fx-ins="1" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">1</button>
+      <button type="button" data-fx-ins="2" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">2</button>
+      <button type="button" data-fx-ins="3" class="fx-key py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">3</button>
+      <button type="button" data-fx-ins="+" class="fx-key py-1.5 rounded-md bg-[#343840] text-[14px] font-bold text-zinc-100 cursor-pointer">+</button>
+      <button type="button" data-fx-ins="−" class="fx-key py-1.5 rounded-md bg-[#343840] text-[14px] font-bold text-zinc-100 cursor-pointer">−</button>
 
-      <button type="button" data-ti-ins="Ans" class="ti-key py-1.5 rounded-lg bg-[#323846] text-[10px] font-bold text-emerald-300 cursor-pointer">Ans</button>
-      <button type="button" data-ti-ins="1" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">1</button>
-      <button type="button" data-ti-ins="2" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">2</button>
-      <button type="button" data-ti-ins="3" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">3</button>
-      <button type="button" data-ti-ins="+" class="ti-key py-1.5 rounded-lg bg-[#3E4658] text-sm font-black text-sky-200 cursor-pointer">+</button>
-
-      <button type="button" data-ti-ins="abs(" class="ti-key py-1.5 rounded-lg bg-[#323846] text-[10px] font-bold text-slate-200 cursor-pointer">|x|</button>
-      <button type="button" data-ti-ins="0" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">0</button>
-      <button type="button" data-ti-ins="." class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-sm font-black text-slate-900 cursor-pointer">.</button>
-      <button type="button" data-ti-ins="-" class="ti-key py-1.5 rounded-lg bg-[#E8ECF2] text-xs font-black text-slate-800 cursor-pointer" title="Dấu âm">(-)</button>
-      <button type="button" data-ti-act="enter" class="ti-key py-1.5 rounded-lg bg-[#3B82F6] text-[11px] font-black text-white cursor-pointer">ENTER</button>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">Rnd</span>
+        <button type="button" data-fx-ins="0" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[13px] font-bold text-zinc-100 cursor-pointer">0</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">Ran#</span>
+        <button type="button" data-fx-key="dot" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[14px] font-black text-zinc-100 cursor-pointer">·</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">π</span>
+        <button type="button" data-fx-key="exp" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[10px] font-bold text-zinc-100 cursor-pointer">×10ˣ</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">DRG►</span>
+        <button type="button" data-fx-act="ans" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[11px] font-bold text-zinc-100 cursor-pointer">Ans</button>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="fx-lbl-s mb-0.5">%</span>
+        <button type="button" data-fx-act="eq" class="fx-key w-full py-1.5 rounded-md bg-[#343840] text-[14px] font-black text-zinc-100 cursor-pointer">=</button>
+      </div>
     </div>
   </div>
 
@@ -2482,8 +2517,8 @@
           closeMathTypeModal();
           return;
         }
-        if (!document.getElementById("ti84Panel").classList.contains("hidden")) {
-          toggleTi84(false);
+        if (!document.getElementById("fx300Panel").classList.contains("hidden")) {
+          toggleFx300(false);
           return;
         }
         if (state.mode === "lesson" && activeCardControls) {
@@ -2493,7 +2528,7 @@
       }
       if (e.altKey && e.key.toLowerCase() === "c") {
         e.preventDefault();
-        toggleTi84();
+        toggleFx300();
         return;
       }
       if (typing) return;
@@ -2507,25 +2542,22 @@
       }
     });
 
-    // ==================== TI-84 PLUS (CANADA) GRAPHING CALCULATOR ENGINE ====================
-    const ti84 = {
-      screen: "home", // "home" | "yeq" | "window" | "graph" | "table"
-      angleMode: "DEG", // "DEG" | "RAD"
+    // ==================== CASIO fx-300MS (2nd edition) S-V.P.A.M. ENGINE ====================
+    const fx = {
+      shift: false,
+      hyp: false,
+      angle: "DEG", // "DEG" | "RAD"
       ans: 0,
+      mem: 0,
       lastVal: null,
+      fracMode: 0, // 0=decimal, 1=mixed (a┘b┘c), 2=improper (d┘c)
+      justEvaluated: false,
       history: [],
-      yEqs: ["-X/2+4", "-3X/4+5", "", ""],
-      yColors: ["#2563EB", "#DC2626", "#059669", "#7C3AED"],
-      win: { xmin: -10, xmax: 10, xscl: 2, ymin: -10, ymax: 10, yscl: 2 },
-      tblStart: 0,
-      tblStep: 1,
-      intersectPt: null,
-      tracePt: null,
-      activeInput: null
+      histIdx: -1
     };
 
-    function toggleTi84(forceState) {
-      const panel = document.getElementById("ti84Panel");
+    function toggleFx300(forceState) {
+      const panel = document.getElementById("fx300Panel");
       const btn = document.getElementById("toggleCalcBtn");
       const shouldShow = typeof forceState === "boolean" ? forceState : panel.classList.contains("hidden");
       panel.classList.toggle("hidden", !shouldShow);
@@ -2533,63 +2565,48 @@
       btn.classList.toggle("border-indigo-300", shouldShow);
       btn.classList.toggle("text-indigo-700", shouldShow);
       if (shouldShow) {
-        if (ti84.screen === "home") setTimeout(() => document.getElementById("ti84ExprInput").focus(), 20);
-        else if (ti84.screen === "graph") renderTi84Graph();
-        else if (ti84.screen === "table") renderTi84Table();
+        setTimeout(() => document.getElementById("fxExprInput").focus(), 20);
       }
     }
 
-    function tiEvalExpr(rawExpr, xVal = 0) {
-      let s = String(rawExpr || "").trim();
-      if (!s) return NaN;
-      // Normalize symbols
-      s = s.replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/π/g, "pi");
-      s = s.replace(/\bAns\b/gi, `(${ti84.ans})`);
-      // Implicit multiplication: 2x, 2(, )x, )(, x(, 2pi, 2sin(
-      s = s.replace(/(\d|\)|pi|x)\s*(?=(x|\(|pi|sin|cos|tan|asin|acos|atan|sqrt|abs|log|ln)\b|\()/gi, "$1*");
-      s = s.replace(/\)\s*(?=\d)/g, ")*");
-      s = s.replace(/\^/g, "**");
-      // Replace functions & constants safely
-      const rad = ti84.angleMode === "DEG" ? (Math.PI / 180) : 1;
-      const invRad = ti84.angleMode === "DEG" ? (180 / Math.PI) : 1;
-      const scope = {
-        x: xVal,
-        X: xVal,
-        pi: Math.PI,
-        e: Math.E,
-        sin: (v) => Math.sin(v * rad),
-        cos: (v) => Math.cos(v * rad),
-        tan: (v) => Math.tan(v * rad),
-        asin: (v) => Math.asin(v) * invRad,
-        acos: (v) => Math.acos(v) * invRad,
-        atan: (v) => Math.atan(v) * invRad,
-        sqrt: Math.sqrt,
-        abs: Math.abs,
-        log: (v) => Math.log10(v),
-        ln: (v) => Math.log(v)
-      };
-      // Strict whitelist check: only allowed identifiers, numbers, operators, parens, whitespace, dot
-      const stripped = s.replace(/\b(sin|cos|tan|asin|acos|atan|sqrt|abs|log|ln|pi|e|x|X)\b/g, "");
-      if (/[^0-9+\-*/().\s]/.test(stripped)) return NaN;
-      try {
-        const fn = new Function(...Object.keys(scope), `"use strict"; return (${s});`);
-        const res = fn(...Object.values(scope));
-        return typeof res === "number" && Number.isFinite(res) ? res : NaN;
-      } catch (_) {
-        return NaN;
-      }
+    function updateFxIndicators() {
+      const indS = document.getElementById("fxIndShift");
+      const indH = document.getElementById("fxIndHyp");
+      const indM = document.getElementById("fxIndMem");
+      const indA = document.getElementById("fxIndAngle");
+      const indHist = document.getElementById("fxIndHist");
+      const shiftBtn = document.getElementById("fxShiftBtn");
+      indS.style.opacity = fx.shift ? "1" : "0.15";
+      indH.style.opacity = fx.hyp ? "1" : "0.15";
+      indM.style.opacity = Math.abs(fx.mem) > 1e-12 ? "1" : "0.15";
+      indA.textContent = fx.angle === "DEG" ? "D" : "R";
+      indHist.style.opacity = fx.history.length > 0 ? "0.9" : "0.25";
+      shiftBtn.classList.toggle("ring-2", fx.shift);
+      shiftBtn.classList.toggle("ring-amber-300", fx.shift);
     }
 
-    function tiFormatNum(n) {
-      if (!Number.isFinite(n)) return "ERR";
-      if (Math.abs(n) < 1e-11) return "0";
-      const r = Math.round(n * 1e8) / 1e8;
-      return String(r);
+    function fxFact(n) {
+      if (!Number.isFinite(n) || n < 0 || Math.abs(n - Math.round(n)) > 1e-9 || n > 170) return NaN;
+      let r = 1;
+      for (let i = 2; i <= Math.round(n); i++) r *= i;
+      return r;
     }
 
-    function tiToFraction(val, maxDen = 1000) {
+    function fxNcr(n, r) {
+      n = Math.round(n); r = Math.round(r);
+      if (r < 0 || n < 0 || r > n) return NaN;
+      return fxFact(n) / (fxFact(r) * fxFact(n - r));
+    }
+
+    function fxNpr(n, r) {
+      n = Math.round(n); r = Math.round(r);
+      if (r < 0 || n < 0 || r > n) return NaN;
+      return fxFact(n) / fxFact(n - r);
+    }
+
+    function fxToFractionParts(val, maxDen = 1000) {
       if (!Number.isFinite(val)) return null;
-      if (Math.abs(val - Math.round(val)) < 1e-9) return String(Math.round(val));
+      if (Math.abs(val - Math.round(val)) < 1e-9) return { sign: val < 0 ? "-" : "", num: Math.abs(Math.round(val)), den: 1 };
       const sign = val < 0 ? "-" : "";
       let x = Math.abs(val);
       let h1 = 1, h2 = 0, k1 = 0, k2 = 1, b = x;
@@ -2605,453 +2622,336 @@
         if (rem < 1e-12) break;
         b = 1 / rem;
       }
-      if (k1 > 1 && Math.abs(x - h1 / k1) < 1e-6) {
-        return `${sign}${h1}/${k1}`;
-      }
+      if (k1 > 1 && Math.abs(x - h1 / k1) < 1e-6) return { sign, num: h1, den: k1 };
       return null;
     }
 
-    function renderTi84History() {
-      const box = document.getElementById("ti84History");
-      if (ti84.history.length === 0) {
-        box.innerHTML = `<div class="text-[11px] text-[#4E6352] leading-relaxed">Sẵn sàng tính toán.<br>• Bấm <b>Y=</b> để nhập hệ PT (VD: Y1, Y2)<br>• Bấm <b>GRAPH</b> / <b>INTERSECT</b> tìm giao điểm<br>• Bấm <b>►Frac</b> đổi số thập phân → phân số</div>`;
-        return;
-      }
-      box.innerHTML = ti84.history.map(item => `
-        <div class="border-b border-[#BDCDB2] pb-0.5">
-          <div class="text-[#2B3D2F] truncate">${item.expr}</div>
-          <div class="text-right font-black text-sm ${item.err ? 'text-rose-700' : 'text-[#0F1B11]'}">${item.out}</div>
-        </div>
-      `).join("");
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function renderTi84Table() {
-      const tbody = document.getElementById("ti84TableBody");
-      const rows = [];
-      const f1 = ti84.yEqs[0].trim();
-      const f2 = ti84.yEqs[1].trim();
-      for (let i = 0; i < 8; i++) {
-        const x = Math.round((ti84.tblStart + i * ti84.tblStep) * 1e6) / 1e6;
-        const y1 = f1 ? tiEvalExpr(f1, x) : NaN;
-        const y2 = f2 ? tiEvalExpr(f2, x) : NaN;
-        const same = Number.isFinite(y1) && Number.isFinite(y2) && Math.abs(y1 - y2) < 1e-6;
-        rows.push(`
-          <tr class="border-b border-[#C0D0B6] ${same ? 'bg-emerald-300/60' : ''}">
-            <td class="py-0.5 px-1 text-left">${tiFormatNum(x)}</td>
-            <td class="py-0.5 px-1 text-blue-900">${f1 ? tiFormatNum(y1) : '—'}</td>
-            <td class="py-0.5 px-1 text-rose-900">${f2 ? tiFormatNum(y2) : '—'}</td>
-          </tr>
-        `);
-      }
-      tbody.innerHTML = rows.join("");
-    }
-
-    function findTi84Intersection() {
-      const f1 = ti84.yEqs[0].trim();
-      const f2 = ti84.yEqs[1].trim();
-      if (!f1 || !f2) return null;
-      const { xmin, xmax } = ti84.win;
-      const steps = 400;
-      const dx = (xmax - xmin) / steps;
-      const diff = (x) => tiEvalExpr(f1, x) - tiEvalExpr(f2, x);
-
-      // Search visible window first, then wider [-100, 100]
-      function searchRange(lo, hi, n) {
-        const step = (hi - lo) / n;
-        let prevX = lo, prevD = diff(lo);
-        for (let i = 1; i <= n; i++) {
-          const curX = lo + i * step;
-          const curD = diff(curX);
-          if (Number.isFinite(curD) && Math.abs(curD) < 1e-9) {
-            return { x: curX, y: tiEvalExpr(f1, curX) };
+    function fxFormatResult(val, mode = 0) {
+      if (!Number.isFinite(val)) return "Math ERROR";
+      if (Math.abs(val) < 1e-12) return "0.";
+      if (mode === 1 || mode === 2) {
+        const fp = fxToFractionParts(val);
+        if (fp && fp.den > 1) {
+          if (mode === 1 && fp.num > fp.den) {
+            const whole = Math.floor(fp.num / fp.den);
+            const rem = fp.num % fp.den;
+            return `${fp.sign}${whole}┘${rem}┘${fp.den}`;
           }
-          if (Number.isFinite(prevD) && Number.isFinite(curD) && prevD * curD < 0) {
-            // Bisection for high precision
-            let a = prevX, b = curX, da = prevD;
-            for (let k = 0; k < 45; k++) {
-              const m = (a + b) / 2;
-              const dm = diff(m);
-              if (Math.abs(dm) < 1e-11) { a = b = m; break; }
-              if (da * dm <= 0) { b = m; } else { a = m; da = dm; }
-            }
-            const rx = (a + b) / 2;
-            const ry = tiEvalExpr(f1, rx);
-            if (Number.isFinite(ry)) return { x: rx, y: ry };
-          }
-          prevX = curX; prevD = curD;
+          return `${fp.sign}${fp.num}┘${fp.den}`;
         }
-        return null;
       }
-
-      return searchRange(xmin, xmax, steps) || searchRange(-200, 200, 1200);
+      const rounded = Math.round(val * 1e10) / 1e10;
+      if (Math.abs(rounded) >= 1e10 || (Math.abs(rounded) > 0 && Math.abs(rounded) < 1e-6)) {
+        return rounded.toExponential(6).replace("e+", "×10^").replace("e", "×10^");
+      }
+      return String(rounded);
     }
 
-    function renderTi84Graph() {
-      const canvas = document.getElementById("ti84GraphCanvas");
-      const ctx = canvas.getContext("2d");
-      const W = canvas.width, H = canvas.height;
-      const { xmin, xmax, xscl, ymin, ymax, yscl } = ti84.win;
+    function fxEval(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return 0;
 
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#DCE8D3";
-      ctx.fillRect(0, 0, W, H);
+      // Convert Casio mixed/simple fraction syntax: a┘b┘c -> (a + b/c), a┘b -> (a/b)
+      s = s.replace(/(\d+)┘(\d+)┘(\d+)/g, "($1+$2/$3)");
+      s = s.replace(/(\d+)┘(\d+)/g, "($1/$2)");
 
-      const toX = (x) => ((x - xmin) / (xmax - xmin)) * W;
-      const toY = (y) => H - ((y - ymin) / (ymax - ymin)) * H;
+      // Normalize display operators
+      s = s.replace(/−/g, "-")
+           .replace(/×10\^/g, "*10**")
+           .replace(/×/g, "*")
+           .replace(/÷/g, "/")
+           .replace(/π/g, "pi")
+           .replace(/²/g, "**2")
+           .replace(/³/g, "**3")
+           .replace(/⁻¹/g, "**(-1)")
+           .replace(/∛/g, "cbrt")
+           .replace(/√/g, "sqrt")
+           .replace(/%/g, "/100")
+           .replace(/\bAns\b/gi, `(${fx.ans})`)
+           .replace(/\bM\b/g, `(${fx.mem})`);
 
-      // Subtle grid
-      ctx.strokeStyle = "#C3D4B8";
-      ctx.lineWidth = 1;
-      if (xscl > 0) {
-        const startX = Math.ceil(xmin / xscl) * xscl;
-        for (let gx = startX; gx <= xmax; gx += xscl) {
-          const px = toX(gx);
-          ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
-        }
-      }
-      if (yscl > 0) {
-        const startY = Math.ceil(ymin / yscl) * yscl;
-        for (let gy = startY; gy <= ymax; gy += yscl) {
-          const py = toY(gy);
-          ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
-        }
-      }
+      // Handle x! factorial and nCr / nPr
+      s = s.replace(/(\d+(?:\.\d+)?)!/g, "fact($1)");
+      s = s.replace(/(\d+)C(\d+)/g, "ncr($1,$2)");
+      s = s.replace(/(\d+)P(\d+)/g, "npr($1,$2)");
 
-      // Axes
-      ctx.strokeStyle = "#1E2F21";
-      ctx.lineWidth = 1.6;
-      if (ymin <= 0 && ymax >= 0) {
-        const y0 = toY(0);
-        ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(W, y0); ctx.stroke();
-      }
-      if (xmin <= 0 && xmax >= 0) {
-        const x0 = toX(0);
-        ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0, H); ctx.stroke();
-      }
+      // Handle nth-root: nˣ√(x) -> pow(x, 1/n)
+      s = s.replace(/(\d+(?:\.\d+)?)ˣsqrt\(([^)]+)\)/g, "Math.pow(($2),1/($1))");
 
-      // Plot Y1..Y4
-      ti84.yEqs.forEach((eq, idx) => {
-        if (!eq.trim()) return;
-        ctx.strokeStyle = ti84.yColors[idx];
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        let penDown = false;
-        for (let px = 0; px <= W; px += 1.5) {
-          const mx = xmin + (px / W) * (xmax - xmin);
-          const my = tiEvalExpr(eq, mx);
-          if (!Number.isFinite(my) || Math.abs(my) > 1e6) { penDown = false; continue; }
-          const py = toY(my);
-          if (py < -H * 2 || py > H * 3) { penDown = false; continue; }
-          if (!penDown) { ctx.moveTo(px, py); penDown = true; }
-          else { ctx.lineTo(px, py); }
-        }
-        ctx.stroke();
-      });
+      // Handle implicit multiplication
+      s = s.replace(/(\d|\)|pi)\s*(?=(\(|pi|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|abs|log|ln|exp|fact)\b|\()/gi, "$1*");
+      s = s.replace(/\)\s*(?=\d)/g, ")*");
+      s = s.replace(/\^/g, "**");
 
-      // Draw Intersection or Trace crosshair
-      const pt = ti84.intersectPt || ti84.tracePt;
-      if (pt) {
-        const px = toX(pt.x), py = toY(pt.y);
-        if (px >= -10 && px <= W + 10 && py >= -10 && py <= H + 10) {
-          ctx.save();
-          ctx.strokeStyle = "#0F172A";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(px - 7, py); ctx.lineTo(px + 7, py);
-          ctx.moveTo(px, py - 7); ctx.lineTo(px, py + 7);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
-          ctx.fillStyle = ti84.intersectPt ? "#DC2626" : "#2563EB";
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-    }
+      // Auto-close missing parentheses
+      const opens = (s.match(/\(/g) || []).length;
+      const closes = (s.match(/\)/g) || []).length;
+      if (opens > closes) s += ")".repeat(opens - closes);
 
-    function setTi84Screen(name) {
-      ti84.screen = name;
-      const map = {
-        home: "ti84ScreenHome",
-        yeq: "ti84ScreenYeq",
-        window: "ti84ScreenWindow",
-        graph: "ti84ScreenGraph",
-        table: "ti84ScreenTable"
+      const rad = fx.angle === "DEG" ? (Math.PI / 180) : 1;
+      const invRad = fx.angle === "DEG" ? (180 / Math.PI) : 1;
+      const scope = {
+        pi: Math.PI,
+        e: Math.E,
+        sin: (v) => Math.sin(v * rad),
+        cos: (v) => Math.cos(v * rad),
+        tan: (v) => Math.tan(v * rad),
+        asin: (v) => Math.asin(v) * invRad,
+        acos: (v) => Math.acos(v) * invRad,
+        atan: (v) => Math.atan(v) * invRad,
+        sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+        asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
+        sqrt: Math.sqrt,
+        cbrt: Math.cbrt,
+        abs: Math.abs,
+        log: (v) => Math.log10(v),
+        ln: (v) => Math.log(v),
+        exp: Math.exp,
+        fact: fxFact,
+        ncr: fxNcr,
+        npr: fxNpr
       };
-      const labels = {
-        home: "NORMAL · CALC",
-        yeq: "PLOT · Y= EDITOR",
-        window: "WINDOW · ZOOM",
-        graph: "GRAPH · XY",
-        table: "TABLE · X Y1 Y2"
-      };
-      Object.entries(map).forEach(([k, id]) => {
-        document.getElementById(id).classList.toggle("hidden", k !== name);
-      });
-      document.getElementById("ti84ModeBadge").textContent = labels[name] || "TI-84";
-      document.querySelectorAll(".ti-mode-key").forEach(btn => {
-        const act = btn.dataset.tiScreen === name;
-        btn.classList.toggle("ring-2", act);
-        btn.classList.toggle("ring-sky-300", act);
-      });
-      if (name === "home") {
-        renderTi84History();
-        const inp = document.getElementById("ti84ExprInput");
-        ti84.activeInput = inp;
-        setTimeout(() => inp.focus(), 10);
-      } else if (name === "yeq") {
-        const first = document.querySelector(".ti-y-input");
-        ti84.activeInput = first;
-        setTimeout(() => first.focus(), 10);
-      } else if (name === "graph") {
-        renderTi84Graph();
-      } else if (name === "table") {
-        renderTi84Table();
+
+      const stripped = s.replace(/\b(Math\.pow|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|abs|log|ln|exp|fact|ncr|npr|pi|e)\b/g, "");
+      if (/[^0-9+\-*/().,\s]/.test(stripped)) return NaN;
+      try {
+        const fn = new Function(...Object.keys(scope), `"use strict"; return (${s});`);
+        const res = fn(...Object.values(scope));
+        return typeof res === "number" && Number.isFinite(res) ? res : NaN;
+      } catch (_) {
+        return NaN;
       }
     }
 
-    function evalTi84Home() {
-      const inp = document.getElementById("ti84ExprInput");
-      const expr = inp.value.trim();
-      if (!expr) return;
-      const val = tiEvalExpr(expr, 0);
-      if (!Number.isFinite(val)) {
-        ti84.history.push({ expr, out: "ERR:SYNTAX", err: true });
-      } else {
-        ti84.ans = val;
-        ti84.lastVal = val;
-        ti84.history.push({ expr, out: tiFormatNum(val), err: false });
-      }
-      if (ti84.history.length > 30) ti84.history.shift();
-      inp.value = "";
-      renderTi84History();
-    }
+    (function wireFx300Calculator() {
+      const panel = document.getElementById("fx300Panel");
+      const exprInp = document.getElementById("fxExprInput");
+      const resDisp = document.getElementById("fxResultDisplay");
 
-    (function wireTi84Calculator() {
-      document.getElementById("toggleCalcBtn").addEventListener("click", () => toggleTi84());
-      document.getElementById("ti84CloseBtn").addEventListener("click", () => toggleTi84(false));
+      document.getElementById("toggleCalcBtn").addEventListener("click", () => toggleFx300());
+      document.getElementById("fx300CloseBtn").addEventListener("click", () => toggleFx300(false));
 
-      // Angle mode toggle DEG / RAD
-      const angleBtn = document.getElementById("ti84AngleBtn");
-      angleBtn.addEventListener("click", () => {
-        ti84.angleMode = ti84.angleMode === "DEG" ? "RAD" : "DEG";
-        angleBtn.textContent = ti84.angleMode;
-        document.getElementById("ti84StatusRight").textContent = `${ti84.angleMode} · REAL`;
-        if (ti84.screen === "graph") renderTi84Graph();
-      });
-
-      // Screen switch buttons
-      document.querySelectorAll(".ti-mode-key").forEach(btn => {
-        btn.addEventListener("click", () => setTi84Screen(btn.dataset.tiScreen));
-      });
-
-      // Home input
-      const exprInp = document.getElementById("ti84ExprInput");
-      ti84.activeInput = exprInp;
-      exprInp.addEventListener("focus", () => { ti84.activeInput = exprInp; });
-      exprInp.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") { e.preventDefault(); evalTi84Home(); }
-      });
-
-      // Y= inputs
-      document.querySelectorAll(".ti-y-input").forEach(inp => {
-        inp.addEventListener("focus", () => { ti84.activeInput = inp; });
-        inp.addEventListener("input", () => {
-          ti84.yEqs[Number(inp.dataset.yIdx)] = inp.value;
-          ti84.intersectPt = null;
-        });
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") { e.preventDefault(); setTi84Screen("graph"); }
-        });
-      });
-      document.getElementById("ti84ClearYBtn").addEventListener("click", () => {
-        ti84.yEqs = ["", "", "", ""];
-        ti84.intersectPt = null;
-        document.querySelectorAll(".ti-y-input").forEach(inp => { inp.value = ""; });
-      });
-
-      // Window inputs & Zoom buttons
-      function readWinInputs() {
-        const xmin = parseFloat(document.getElementById("tiWinXmin").value);
-        const xmax = parseFloat(document.getElementById("tiWinXmax").value);
-        const xscl = parseFloat(document.getElementById("tiWinXscl").value);
-        const ymin = parseFloat(document.getElementById("tiWinYmin").value);
-        const ymax = parseFloat(document.getElementById("tiWinYmax").value);
-        const yscl = parseFloat(document.getElementById("tiWinYscl").value);
-        if (Number.isFinite(xmin) && Number.isFinite(xmax) && xmax > xmin) { ti84.win.xmin = xmin; ti84.win.xmax = xmax; }
-        if (Number.isFinite(xscl) && xscl > 0) ti84.win.xscl = xscl;
-        if (Number.isFinite(ymin) && Number.isFinite(ymax) && ymax > ymin) { ti84.win.ymin = ymin; ti84.win.ymax = ymax; }
-        if (Number.isFinite(yscl) && yscl > 0) ti84.win.yscl = yscl;
-      }
-      function syncWinInputs() {
-        document.getElementById("tiWinXmin").value = ti84.win.xmin;
-        document.getElementById("tiWinXmax").value = ti84.win.xmax;
-        document.getElementById("tiWinXscl").value = ti84.win.xscl;
-        document.getElementById("tiWinYmin").value = ti84.win.ymin;
-        document.getElementById("tiWinYmax").value = ti84.win.ymax;
-        document.getElementById("tiWinYscl").value = ti84.win.yscl;
-      }
-      document.getElementById("tiZoomStdBtn").addEventListener("click", () => {
-        ti84.win = { xmin: -10, xmax: 10, xscl: 2, ymin: -10, ymax: 10, yscl: 2 };
-        syncWinInputs();
-        setTi84Screen("graph");
-      });
-      document.getElementById("tiZoomInBtn").addEventListener("click", () => {
-        readWinInputs();
-        const cx = (ti84.win.xmin + ti84.win.xmax) / 2, cy = (ti84.win.ymin + ti84.win.ymax) / 2;
-        const rx = (ti84.win.xmax - ti84.win.xmin) / 4, ry = (ti84.win.ymax - ti84.win.ymin) / 4;
-        ti84.win.xmin = +(cx - rx).toFixed(2); ti84.win.xmax = +(cx + rx).toFixed(2);
-        ti84.win.ymin = +(cy - ry).toFixed(2); ti84.win.ymax = +(cy + ry).toFixed(2);
-        syncWinInputs();
-        setTi84Screen("graph");
-      });
-      document.getElementById("tiZoomOutBtn").addEventListener("click", () => {
-        readWinInputs();
-        const cx = (ti84.win.xmin + ti84.win.xmax) / 2, cy = (ti84.win.ymin + ti84.win.ymax) / 2;
-        const rx = (ti84.win.xmax - ti84.win.xmin), ry = (ti84.win.ymax - ti84.win.ymin);
-        ti84.win.xmin = +(cx - rx).toFixed(2); ti84.win.xmax = +(cx + rx).toFixed(2);
-        ti84.win.ymin = +(cy - ry).toFixed(2); ti84.win.ymax = +(cy + ry).toFixed(2);
-        syncWinInputs();
-        setTi84Screen("graph");
-      });
-      document.getElementById("tiZoomApplyBtn").addEventListener("click", () => {
-        readWinInputs();
-        setTi84Screen("graph");
-      });
-
-      // Click on Graph Canvas to Trace Y1
-      const gCanvas = document.getElementById("ti84GraphCanvas");
-      gCanvas.addEventListener("click", (e) => {
-        const r = gCanvas.getBoundingClientRect();
-        const rx = (e.clientX - r.left) / r.width;
-        const mx = ti84.win.xmin + rx * (ti84.win.xmax - ti84.win.xmin);
-        const f1 = ti84.yEqs[0].trim();
-        const f2 = ti84.yEqs[1].trim();
-        const y1 = f1 ? tiEvalExpr(f1, mx) : NaN;
-        const y2 = f2 ? tiEvalExpr(f2, mx) : NaN;
-        ti84.intersectPt = null;
-        if (Number.isFinite(y1)) {
-          ti84.tracePt = { x: mx, y: y1 };
-          document.getElementById("ti84GraphFooter").textContent = `X=${mx.toFixed(2)}  Y1=${y1.toFixed(2)}${Number.isFinite(y2) ? '  Y2=' + y2.toFixed(2) : ''}`;
-        } else {
-          ti84.tracePt = null;
-        }
-        renderTi84Graph();
-      });
-
-      // Table controls
-      const tblStartInp = document.getElementById("tiTblStart");
-      const tblStepInp = document.getElementById("tiTblStep");
-      tblStartInp.addEventListener("input", () => {
-        const v = parseFloat(tblStartInp.value);
-        if (Number.isFinite(v)) { ti84.tblStart = v; renderTi84Table(); }
-      });
-      tblStepInp.addEventListener("input", () => {
-        const v = parseFloat(tblStepInp.value);
-        if (Number.isFinite(v) && v !== 0) { ti84.tblStep = v; renderTi84Table(); }
-      });
-      document.getElementById("tiTblUpBtn").addEventListener("click", () => {
-        ti84.tblStart = Math.round((ti84.tblStart - ti84.tblStep * 3) * 1e6) / 1e6;
-        tblStartInp.value = ti84.tblStart;
-        renderTi84Table();
-      });
-      document.getElementById("tiTblDownBtn").addEventListener("click", () => {
-        ti84.tblStart = Math.round((ti84.tblStart + ti84.tblStep * 3) * 1e6) / 1e6;
-        tblStartInp.value = ti84.tblStart;
-        renderTi84Table();
-      });
-
-      // Keypad insert buttons
-      function insertIntoActiveTiInput(txt) {
-        if (ti84.screen !== "home" && ti84.screen !== "yeq") setTi84Screen("home");
-        const target = ti84.activeInput || exprInp;
-        const st = target.selectionStart ?? target.value.length;
-        const en = target.selectionEnd ?? target.value.length;
-        target.value = target.value.slice(0, st) + txt + target.value.slice(en);
-        target.focus();
-        const pos = st + txt.length;
-        target.setSelectionRange(pos, pos);
-        if (target.classList.contains("ti-y-input")) {
-          ti84.yEqs[Number(target.dataset.yIdx)] = target.value;
-          ti84.intersectPt = null;
-        }
-      }
-      document.querySelectorAll("[data-ti-ins]").forEach(btn => {
-        btn.addEventListener("click", () => insertIntoActiveTiInput(btn.dataset.tiIns));
-      });
-
-      // Keypad action buttons (ENTER, DEL, CLEAR, ►Frac, INTERSECT)
-      document.querySelectorAll("[data-ti-act]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const act = btn.dataset.tiAct;
-          if (act === "enter") {
-            if (ti84.screen === "home") evalTi84Home();
-            else if (ti84.screen === "yeq" || ti84.screen === "window") { readWinInputs(); setTi84Screen("graph"); }
-            else if (ti84.screen === "table") renderTi84Table();
-          } else if (act === "del") {
-            const target = ti84.activeInput || exprInp;
-            const st = target.selectionStart ?? target.value.length;
-            const en = target.selectionEnd ?? target.value.length;
-            if (st !== en) {
-              target.value = target.value.slice(0, st) + target.value.slice(en);
-              target.setSelectionRange(st, st);
-            } else if (st > 0) {
-              target.value = target.value.slice(0, st - 1) + target.value.slice(st);
-              target.setSelectionRange(st - 1, st - 1);
-            }
-            target.focus();
-            if (target.classList.contains("ti-y-input")) ti84.yEqs[Number(target.dataset.yIdx)] = target.value;
-          } else if (act === "clear") {
-            if (ti84.screen === "home") {
-              if (exprInp.value) exprInp.value = "";
-              else { ti84.history = []; renderTi84History(); }
-              exprInp.focus();
-            } else if (ti84.screen === "yeq" && ti84.activeInput && ti84.activeInput.classList.contains("ti-y-input")) {
-              ti84.activeInput.value = "";
-              ti84.yEqs[Number(ti84.activeInput.dataset.yIdx)] = "";
-              ti84.activeInput.focus();
-            }
-          } else if (act === "frac") {
-            if (ti84.screen !== "home") setTi84Screen("home");
-            const val = exprInp.value.trim() ? tiEvalExpr(exprInp.value, 0) : ti84.lastVal;
-            if (val === null || !Number.isFinite(val)) return;
-            const fr = tiToFraction(val);
-            ti84.ans = val;
-            ti84.lastVal = val;
-            ti84.history.push({ expr: `${exprInp.value.trim() || "Ans"}►Frac`, out: fr || tiFormatNum(val), err: false });
+      function insertText(txt, continueAns = false) {
+        if (fx.justEvaluated) {
+          fx.justEvaluated = false;
+          if (continueAns) {
+            exprInp.value = "Ans" + txt;
+            exprInp.focus();
+            exprInp.setSelectionRange(exprInp.value.length, exprInp.value.length);
+            return;
+          } else {
             exprInp.value = "";
-            renderTi84History();
-          } else if (act === "intersect") {
-            const pt = findTi84Intersection();
-            ti84.tracePt = null;
-            if (pt) {
-              ti84.intersectPt = pt;
-              // Auto-center window if intersection is outside current view
-              if (pt.x < ti84.win.xmin || pt.x > ti84.win.xmax || pt.y < ti84.win.ymin || pt.y > ti84.win.ymax) {
-                const spanX = Math.max(10, Math.abs(pt.x) * 1.6);
-                const spanY = Math.max(10, Math.abs(pt.y) * 1.6);
-                ti84.win.xmin = Math.floor(pt.x - spanX); ti84.win.xmax = Math.ceil(pt.x + spanX);
-                ti84.win.ymin = Math.floor(pt.y - spanY); ti84.win.ymax = Math.ceil(pt.y + spanY);
-                syncWinInputs();
-              }
-              const fx = tiToFraction(pt.x, 100);
-              const fy = tiToFraction(pt.y, 100);
-              const xStr = fx && fx.includes("/") ? `${tiFormatNum(pt.x)} (${fx})` : tiFormatNum(pt.x);
-              const yStr = fy && fy.includes("/") ? `${tiFormatNum(pt.y)} (${fy})` : tiFormatNum(pt.y);
-              document.getElementById("ti84GraphFooter").textContent = `Intersection: X=${xStr} , Y=${yStr}`;
+          }
+        }
+        const st = exprInp.selectionStart ?? exprInp.value.length;
+        const en = exprInp.selectionEnd ?? exprInp.value.length;
+        exprInp.value = exprInp.value.slice(0, st) + txt + exprInp.value.slice(en);
+        exprInp.focus();
+        const pos = st + txt.length;
+        exprInp.setSelectionRange(pos, pos);
+      }
+
+      function evaluateNow() {
+        const raw = exprInp.value.trim();
+        if (!raw) return;
+        const val = fxEval(raw);
+        if (!Number.isFinite(val)) {
+          resDisp.textContent = "Syntax ERROR";
+          fx.lastVal = null;
+        } else {
+          fx.ans = val;
+          fx.lastVal = val;
+          fx.fracMode = raw.includes("┘") ? 1 : 0;
+          resDisp.textContent = fxFormatResult(val, fx.fracMode);
+          fx.history.push({ expr: raw, val });
+          if (fx.history.length > 25) fx.history.shift();
+          fx.histIdx = fx.history.length;
+        }
+        fx.justEvaluated = true;
+        fx.shift = false;
+        fx.hyp = false;
+        updateFxIndicators();
+      }
+
+      exprInp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); evaluateNow(); }
+        else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (fx.history.length > 0 && fx.histIdx > 0) {
+            fx.histIdx--;
+            const h = fx.history[fx.histIdx];
+            exprInp.value = h.expr;
+            fx.lastVal = h.val;
+            resDisp.textContent = fxFormatResult(h.val, 0);
+            fx.justEvaluated = false;
+          }
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (fx.histIdx < fx.history.length - 1) {
+            fx.histIdx++;
+            const h = fx.history[fx.histIdx];
+            exprInp.value = h.expr;
+            fx.lastVal = h.val;
+            resDisp.textContent = fxFormatResult(h.val, 0);
+            fx.justEvaluated = false;
+          }
+        }
+      });
+
+      // Plain insert keys (numbers & operators)
+      document.querySelectorAll("[data-fx-ins]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.fxIns;
+          const isOp = ["+", "−", "×", "÷"].includes(t);
+          insertText(t, isOp);
+          fx.shift = false;
+          updateFxIndicators();
+        });
+      });
+
+      // Dual-function (Normal / SHIFT) scientific keys
+      document.querySelectorAll("[data-fx-key]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.fxKey;
+          const s = fx.shift;
+          const h = fx.hyp;
+
+          if (k === "frac") {
+            if (fx.justEvaluated && fx.lastVal !== null) {
+              if (s) fx.fracMode = fx.fracMode === 2 ? 1 : 2;
+              else fx.fracMode = fx.fracMode === 0 ? 1 : 0;
+              resDisp.textContent = fxFormatResult(fx.lastVal, fx.fracMode);
             } else {
-              ti84.intersectPt = null;
-              document.getElementById("ti84GraphFooter").textContent = "Không tìm thấy giao điểm (song song / chưa nhập Y1, Y2)";
+              insertText("┘", false);
             }
-            setTi84Screen("graph");
+          } else if (k === "inv") insertText(s ? "!" : "⁻¹", true);
+          else if (k === "ncr") insertText(s ? "P" : "C", true);
+          else if (k === "abs") insertText("abs(", false);
+          else if (k === "cube") insertText(s ? "∛(" : "³", !s);
+          else if (k === "sqrt") insertText("√(", false);
+          else if (k === "sq") insertText("²", true);
+          else if (k === "pow") insertText(s ? "ˣ√(" : "^", true);
+          else if (k === "log") insertText(s ? "10^(" : "log(", false);
+          else if (k === "ln") insertText(s ? "exp(" : "ln(", false);
+          else if (k === "neg") insertText("−", false);
+          else if (k === "dms") {
+            if (fx.justEvaluated && fx.lastVal !== null) {
+              const v = Math.abs(fx.lastVal);
+              const d = Math.floor(v);
+              const m = Math.floor((v - d) * 60);
+              const sec = Math.round(((v - d) * 60 - m) * 60);
+              resDisp.textContent = `${fx.lastVal < 0 ? "-" : ""}${d}°${m}'${sec}"`;
+            } else insertText("°", false);
+          } else if (k === "sin") insertText(h ? (s ? "asinh(" : "sinh(") : (s ? "asin(" : "sin("), false);
+          else if (k === "cos") insertText(h ? (s ? "acosh(" : "cosh(") : (s ? "acos(" : "cos("), false);
+          else if (k === "tan") insertText(h ? (s ? "atanh(" : "tanh(") : (s ? "atan(" : "tan("), false);
+          else if (k === "eng") {
+            if (fx.lastVal !== null) {
+              resDisp.textContent = fx.lastVal.toExponential(4).replace("e+", "×10^").replace("e", "×10^");
+            }
+          } else if (k === "dot") insertText(s ? String(Math.round(Math.random() * 1000) / 1000) : ".", false);
+          else if (k === "exp") insertText(s ? "π" : "×10^", !s);
+
+          fx.shift = false;
+          fx.hyp = false;
+          updateFxIndicators();
+        });
+      });
+
+      // Control action keys
+      document.querySelectorAll("[data-fx-act]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const act = btn.dataset.fxAct;
+          if (act === "shift") { fx.shift = !fx.shift; updateFxIndicators(); return; }
+          if (act === "hyp") { fx.hyp = !fx.hyp; updateFxIndicators(); return; }
+          if (act === "mode") {
+            fx.angle = fx.angle === "DEG" ? "RAD" : "DEG";
+            updateFxIndicators();
+            return;
+          }
+          if (act === "ac") {
+            exprInp.value = "";
+            resDisp.textContent = "0.";
+            fx.lastVal = null;
+            fx.justEvaluated = false;
+            fx.shift = false;
+            fx.hyp = false;
+            updateFxIndicators();
+            exprInp.focus();
+            return;
+          }
+          if (act === "del") {
+            fx.justEvaluated = false;
+            const st = exprInp.selectionStart ?? exprInp.value.length;
+            const en = exprInp.selectionEnd ?? exprInp.value.length;
+            if (st !== en) {
+              exprInp.value = exprInp.value.slice(0, st) + exprInp.value.slice(en);
+              exprInp.setSelectionRange(st, st);
+            } else if (st > 0) {
+              exprInp.value = exprInp.value.slice(0, st - 1) + exprInp.value.slice(st);
+              exprInp.setSelectionRange(st - 1, st - 1);
+            }
+            exprInp.focus();
+            return;
+          }
+          if (act === "ans") { insertText("Ans", false); fx.shift = false; updateFxIndicators(); return; }
+          if (act === "eq") {
+            if (fx.shift) { insertText("%", true); fx.shift = false; updateFxIndicators(); }
+            else evaluateNow();
+            return;
+          }
+          if (act === "mplus") {
+            const val = fx.justEvaluated && fx.lastVal !== null ? fx.lastVal : fxEval(exprInp.value);
+            if (Number.isFinite(val)) {
+              fx.mem += fx.shift ? -val : val;
+              fx.ans = val;
+              fx.lastVal = val;
+              resDisp.textContent = fxFormatResult(val, 0);
+              fx.justEvaluated = true;
+            }
+            fx.shift = false;
+            updateFxIndicators();
+            return;
+          }
+          if (act === "rcl") {
+            if (fx.shift) {
+              const val = fx.justEvaluated && fx.lastVal !== null ? fx.lastVal : fxEval(exprInp.value);
+              if (Number.isFinite(val)) fx.mem = val;
+            } else {
+              insertText("M", false);
+            }
+            fx.shift = false;
+            updateFxIndicators();
+            return;
+          }
+          if (act === "up" && fx.history.length > 0 && fx.histIdx > 0) {
+            fx.histIdx--;
+            const h = fx.history[fx.histIdx];
+            exprInp.value = h.expr;
+            fx.lastVal = h.val;
+            resDisp.textContent = fxFormatResult(h.val, 0);
+            fx.justEvaluated = false;
+          } else if (act === "down" && fx.histIdx < fx.history.length - 1) {
+            fx.histIdx++;
+            const h = fx.history[fx.histIdx];
+            exprInp.value = h.expr;
+            fx.lastVal = h.val;
+            resDisp.textContent = fxFormatResult(h.val, 0);
+            fx.justEvaluated = false;
+          } else if (act === "left") {
+            exprInp.focus();
+            const pos = Math.max(0, (exprInp.selectionStart ?? exprInp.value.length) - 1);
+            exprInp.setSelectionRange(pos, pos);
+          } else if (act === "right") {
+            exprInp.focus();
+            const pos = Math.min(exprInp.value.length, (exprInp.selectionStart ?? exprInp.value.length) + 1);
+            exprInp.setSelectionRange(pos, pos);
           }
         });
       });
 
-      // Draggable floating TI-84 panel
-      const panel = document.getElementById("ti84Panel");
-      const handle = document.getElementById("ti84DragHandle");
+      // Draggable floating panel
+      const handle = document.getElementById("fx300DragHandle");
       handle.addEventListener("pointerdown", (ev) => {
         if (ev.target.closest("button")) return;
         const rect = panel.getBoundingClientRect();
@@ -3075,7 +2975,7 @@
         window.addEventListener("pointerup", onUp);
       });
 
-      renderTi84History();
+      updateFxIndicators();
     })();
 
     // Boot
