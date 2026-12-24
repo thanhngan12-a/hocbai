@@ -291,25 +291,83 @@
       </div>
     </div>
 
-    <!-- 2-Line S-V.P.A.M. LCD Screen -->
+    <!-- Multi-Mode S-V.P.A.M. LCD Screen (COMP / MODE / EQN / TABLE) -->
     <div class="rounded-lg bg-[#16181B] p-1.5 border border-zinc-700/70 mb-2">
-      <div class="fx300-lcd rounded px-2 py-1 h-[64px] flex flex-col justify-between overflow-hidden">
+      <div id="fxLcdBox" class="fx300-lcd rounded px-2 py-1 min-h-[64px] flex flex-col justify-between overflow-hidden transition-all">
         <!-- Micro Status Indicators -->
-        <div class="flex items-center justify-between text-[8px] font-black tracking-wider text-[#2A362B] leading-none">
-          <div class="flex items-center gap-1.5">
+        <div class="flex items-center justify-between text-[8px] font-black tracking-wider text-[#2A362B] leading-none mb-0.5">
+          <div class="flex items-center gap-1">
             <span id="fxIndShift" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">S</span>
             <span id="fxIndHyp" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">HYP</span>
             <span id="fxIndMem" class="px-0.5 rounded bg-[#1A221B] text-[#C5D0C2] opacity-15">M</span>
+            <span id="fxIndMode" class="px-1 rounded bg-[#1A221B]/15">COMP</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span id="fxIndAngle" class="px-1 rounded bg-[#1A221B]/15">D</span>
             <span id="fxIndHist" class="opacity-35">▲▼</span>
           </div>
         </div>
-        <!-- Line 1: Expression Input -->
-        <input id="fxExprInput" type="text" autocomplete="off" spellcheck="false" placeholder="0" class="w-full bg-transparent text-[13px] font-bold text-[#141D15] placeholder-[#5B685C] focus:outline-none leading-tight tracking-tight" />
-        <!-- Line 2: Result Display -->
-        <div id="fxResultDisplay" class="text-right text-[18px] font-black text-[#111912] leading-none tracking-tight truncate">0.</div>
+
+        <!-- Screen 1: COMP (Classic 2-Line S-V.P.A.M.) -->
+        <div id="fxViewComp" class="flex flex-col justify-between h-[48px]">
+          <input id="fxExprInput" type="text" autocomplete="off" spellcheck="false" placeholder="0" class="w-full bg-transparent text-[13px] font-bold text-[#141D15] placeholder-[#5B685C] focus:outline-none leading-tight tracking-tight" />
+          <div id="fxResultDisplay" class="text-right text-[18px] font-black text-[#111912] leading-none tracking-tight truncate">0.</div>
+        </div>
+
+        <!-- Screen 2: MODE Selector -->
+        <div id="fxViewMode" class="hidden py-1 grid grid-cols-2 gap-1 text-[10px] font-extrabold">
+          <button type="button" data-fx-setmode="comp" class="px-1.5 py-1 rounded bg-[#1A221B]/12 hover:bg-[#1A221B]/25 text-left cursor-pointer">1: COMP</button>
+          <button type="button" data-fx-setmode="eqn" class="px-1.5 py-1 rounded bg-[#1A221B]/12 hover:bg-[#1A221B]/25 text-left cursor-pointer">2: EQN (Hệ)</button>
+          <button type="button" data-fx-setmode="table" class="px-1.5 py-1 rounded bg-[#1A221B]/12 hover:bg-[#1A221B]/25 text-left cursor-pointer">3: TABLE</button>
+          <button type="button" data-fx-setmode="angle" class="px-1.5 py-1 rounded bg-[#1A221B]/12 hover:bg-[#1A221B]/25 text-left cursor-pointer">4: DEG/RAD</button>
+        </div>
+
+        <!-- Screen 3: EQN (2-Variable Linear System Solver) -->
+        <div id="fxViewEqn" class="hidden space-y-1 py-0.5 text-[10px] font-bold">
+          <div class="flex items-center justify-between text-[9px] font-extrabold text-[#2B3A2C]">
+            <span>aX + bY = c</span>
+            <button id="fxEqnSolveBtn" type="button" class="px-1.5 py-0.5 rounded bg-[#1A221B] text-[#C5D0C2] text-[8.5px] font-black cursor-pointer">Giải (=)</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <input id="fxA1" type="number" step="any" value="2" placeholder="a1" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
+            <input id="fxB1" type="number" step="any" value="1" placeholder="b1" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
+            <input id="fxC1" type="number" step="any" value="7" placeholder="c1" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
+            <input id="fxA2" type="number" step="any" value="1" placeholder="a2" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
+            <input id="fxB2" type="number" step="any" value="-1" placeholder="b2" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
+            <input id="fxC2" type="number" step="any" value="2" placeholder="c2" class="fx-eqn-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-right text-[11px] font-bold focus:bg-white/90 focus:outline-none" />
+          </div>
+          <div id="fxEqnOut" class="pt-0.5 border-t border-[#9AA997] text-right text-[11px] font-black text-[#0E1810] leading-tight">X = 3 , Y = 1</div>
+        </div>
+
+        <!-- Screen 4: TABLE (X | f(X) | g(X)) -->
+        <div id="fxViewTable" class="hidden space-y-1 py-0.5 text-[10px] font-bold">
+          <div class="grid grid-cols-2 gap-1">
+            <label class="flex items-center gap-0.5"><span>f=</span><input id="fxTblF" type="text" spellcheck="false" value="-X/2+4" class="fx-tbl-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-[10px] font-bold focus:bg-white/90 focus:outline-none" /></label>
+            <label class="flex items-center gap-0.5"><span>g=</span><input id="fxTblG" type="text" spellcheck="false" value="-3X/4+5" class="fx-tbl-in w-full bg-white/60 px-1 py-0.5 rounded border border-[#8E9F8B] text-[10px] font-bold focus:bg-white/90 focus:outline-none" /></label>
+          </div>
+          <div class="flex items-center justify-between gap-1 text-[9px]">
+            <div class="flex items-center gap-1">
+              <span>St</span><input id="fxTblStart" type="number" step="any" value="0" class="w-9 bg-white/60 px-0.5 rounded border border-[#8E9F8B] text-right font-bold" />
+              <span>Δ</span><input id="fxTblStep" type="number" step="any" value="1" class="w-8 bg-white/60 px-0.5 rounded border border-[#8E9F8B] text-right font-bold" />
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="fxTblUp" type="button" class="px-1 rounded bg-[#1A221B]/15 hover:bg-[#1A221B]/25 cursor-pointer">▲</button>
+              <button id="fxTblDown" type="button" class="px-1 rounded bg-[#1A221B]/15 hover:bg-[#1A221B]/25 cursor-pointer">▼</button>
+            </div>
+          </div>
+          <div class="max-h-[76px] overflow-y-auto custom-scroll border-t border-[#9AA997]">
+            <table class="w-full text-right border-collapse tabular-nums text-[10px]">
+              <thead>
+                <tr class="border-b border-[#9AA997] text-[9px] font-black">
+                  <th class="px-0.5 text-left">X</th>
+                  <th class="px-0.5">f(X)</th>
+                  <th class="px-0.5">g(X)</th>
+                </tr>
+              </thead>
+              <tbody id="fxTblBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2544,6 +2602,7 @@
 
     // ==================== CASIO fx-300MS (2nd edition) S-V.P.A.M. ENGINE ====================
     const fx = {
+      mode: "comp", // "comp" | "mode" | "eqn" | "table"
       shift: false,
       hyp: false,
       angle: "DEG", // "DEG" | "RAD"
@@ -2553,7 +2612,8 @@
       fracMode: 0, // 0=decimal, 1=mixed (a┘b┘c), 2=improper (d┘c)
       justEvaluated: false,
       history: [],
-      histIdx: -1
+      histIdx: -1,
+      activeInput: null
     };
 
     function toggleFx300(forceState) {
@@ -2575,14 +2635,100 @@
       const indM = document.getElementById("fxIndMem");
       const indA = document.getElementById("fxIndAngle");
       const indHist = document.getElementById("fxIndHist");
+      const indMode = document.getElementById("fxIndMode");
       const shiftBtn = document.getElementById("fxShiftBtn");
       indS.style.opacity = fx.shift ? "1" : "0.15";
       indH.style.opacity = fx.hyp ? "1" : "0.15";
       indM.style.opacity = Math.abs(fx.mem) > 1e-12 ? "1" : "0.15";
       indA.textContent = fx.angle === "DEG" ? "D" : "R";
-      indHist.style.opacity = fx.history.length > 0 ? "0.9" : "0.25";
+      indHist.style.opacity = (fx.history.length > 0 || fx.mode === "table") ? "0.9" : "0.25";
+      if (indMode) {
+        indMode.textContent = fx.mode === "eqn" ? "EQN" : (fx.mode === "table" ? "TABLE" : (fx.mode === "mode" ? "MODE" : "COMP"));
+      }
       shiftBtn.classList.toggle("ring-2", fx.shift);
       shiftBtn.classList.toggle("ring-amber-300", fx.shift);
+    }
+
+    function fxSolveSystem() {
+      const a1 = parseFloat(document.getElementById("fxA1").value);
+      const b1 = parseFloat(document.getElementById("fxB1").value);
+      const c1 = parseFloat(document.getElementById("fxC1").value);
+      const a2 = parseFloat(document.getElementById("fxA2").value);
+      const b2 = parseFloat(document.getElementById("fxB2").value);
+      const c2 = parseFloat(document.getElementById("fxC2").value);
+      const out = document.getElementById("fxEqnOut");
+      if ([a1, b1, c1, a2, b2, c2].some(v => !Number.isFinite(v))) {
+        out.textContent = "Nhập đủ a1,b1,c1 & a2,b2,c2";
+        return;
+      }
+      const D = a1 * b2 - a2 * b1;
+      const Dx = c1 * b2 - c2 * b1;
+      const Dy = a1 * c2 - a2 * c1;
+      if (Math.abs(D) < 1e-12) {
+        if (Math.abs(Dx) < 1e-12 && Math.abs(Dy) < 1e-12) out.textContent = "Vô số nghiệm (Trùng nhau)";
+        else out.textContent = "Vô nghiệm (Song song)";
+        return;
+      }
+      const xv = Dx / D;
+      const yv = Dy / D;
+      const fxX = fxToFractionParts(xv, 200);
+      const fxY = fxToFractionParts(yv, 200);
+      const xStr = fxX && fxX.den > 1 ? `${fxFormatResult(xv, 0)} (${fxX.sign}${fxX.num}┘${fxX.den})` : fxFormatResult(xv, 0);
+      const yStr = fxY && fxY.den > 1 ? `${fxFormatResult(yv, 0)} (${fxY.sign}${fxY.num}┘${fxY.den})` : fxFormatResult(yv, 0);
+      out.textContent = `X=${xStr} , Y=${yStr}`;
+    }
+
+    function fxRenderTable() {
+      const fExpr = document.getElementById("fxTblF").value.trim();
+      const gExpr = document.getElementById("fxTblG").value.trim();
+      const start = parseFloat(document.getElementById("fxTblStart").value);
+      const step = parseFloat(document.getElementById("fxTblStep").value);
+      const tbody = document.getElementById("fxTblBody");
+      if (!Number.isFinite(start) || !Number.isFinite(step) || step === 0) return;
+      const rows = [];
+      for (let i = 0; i < 6; i++) {
+        const x = Math.round((start + i * step) * 1e6) / 1e6;
+        const y1 = fExpr ? fxEval(fExpr, x) : NaN;
+        const y2 = gExpr ? fxEval(gExpr, x) : NaN;
+        const same = Number.isFinite(y1) && Number.isFinite(y2) && Math.abs(y1 - y2) < 1e-6;
+        rows.push(`
+          <tr class="border-b border-[#AEBDA9] ${same ? 'bg-[#1A221B]/20 font-black' : ''}">
+            <td class="px-0.5 text-left">${fxFormatResult(x, 0)}</td>
+            <td class="px-0.5">${fExpr ? fxFormatResult(y1, 0) : '—'}</td>
+            <td class="px-0.5">${gExpr ? fxFormatResult(y2, 0) : '—'}</td>
+          </tr>
+        `);
+      }
+      tbody.innerHTML = rows.join("");
+    }
+
+    function setFxMode(mode) {
+      if (mode === "angle") {
+        fx.angle = fx.angle === "DEG" ? "RAD" : "DEG";
+        fx.mode = "comp";
+      } else {
+        fx.mode = mode;
+      }
+      document.getElementById("fxViewComp").classList.toggle("hidden", fx.mode !== "comp");
+      document.getElementById("fxViewMode").classList.toggle("hidden", fx.mode !== "mode");
+      document.getElementById("fxViewEqn").classList.toggle("hidden", fx.mode !== "eqn");
+      document.getElementById("fxViewTable").classList.toggle("hidden", fx.mode !== "table");
+      updateFxIndicators();
+      if (fx.mode === "comp") {
+        const inp = document.getElementById("fxExprInput");
+        fx.activeInput = inp;
+        setTimeout(() => inp.focus(), 10);
+      } else if (fx.mode === "eqn") {
+        fxSolveSystem();
+        const a1 = document.getElementById("fxA1");
+        fx.activeInput = a1;
+        setTimeout(() => a1.focus(), 10);
+      } else if (fx.mode === "table") {
+        fxRenderTable();
+        const f = document.getElementById("fxTblF");
+        fx.activeInput = f;
+        setTimeout(() => f.focus(), 10);
+      }
     }
 
     function fxFact(n) {
@@ -2647,7 +2793,7 @@
       return String(rounded);
     }
 
-    function fxEval(raw) {
+    function fxEval(raw, xVal = 0) {
       let s = String(raw || "").trim();
       if (!s) return 0;
 
@@ -2679,7 +2825,7 @@
       s = s.replace(/(\d+(?:\.\d+)?)ˣsqrt\(([^)]+)\)/g, "Math.pow(($2),1/($1))");
 
       // Handle implicit multiplication
-      s = s.replace(/(\d|\)|pi)\s*(?=(\(|pi|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|abs|log|ln|exp|fact)\b|\()/gi, "$1*");
+      s = s.replace(/(\d|\)|pi|x)\s*(?=(x|\(|pi|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|abs|log|ln|exp|fact)\b|\()/gi, "$1*");
       s = s.replace(/\)\s*(?=\d)/g, ")*");
       s = s.replace(/\^/g, "**");
 
@@ -2691,6 +2837,8 @@
       const rad = fx.angle === "DEG" ? (Math.PI / 180) : 1;
       const invRad = fx.angle === "DEG" ? (180 / Math.PI) : 1;
       const scope = {
+        x: xVal,
+        X: xVal,
         pi: Math.PI,
         e: Math.E,
         sin: (v) => Math.sin(v * rad),
@@ -2712,7 +2860,7 @@
         npr: fxNpr
       };
 
-      const stripped = s.replace(/\b(Math\.pow|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|abs|log|ln|exp|fact|ncr|npr|pi|e)\b/g, "");
+      const stripped = s.replace(/\b(Math\.pow|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|sqrt|cbrt|abs|log|ln|exp|fact|ncr|npr|pi|e|x|X)\b/g, "");
       if (/[^0-9+\-*/().,\s]/.test(stripped)) return NaN;
       try {
         const fn = new Function(...Object.keys(scope), `"use strict"; return (${s});`);
@@ -2731,24 +2879,76 @@
       document.getElementById("toggleCalcBtn").addEventListener("click", () => toggleFx300());
       document.getElementById("fx300CloseBtn").addEventListener("click", () => toggleFx300(false));
 
+      fx.activeInput = exprInp;
+      exprInp.addEventListener("focus", () => { fx.activeInput = exprInp; });
+
+      // Wire MODE menu buttons, EQN inputs, and TABLE inputs
+      document.querySelectorAll("[data-fx-setmode]").forEach(btn => {
+        btn.addEventListener("click", () => setFxMode(btn.dataset.fxSetmode));
+      });
+      document.getElementById("fxEqnSolveBtn").addEventListener("click", fxSolveSystem);
+      document.querySelectorAll(".fx-eqn-in").forEach(inp => {
+        inp.addEventListener("focus", () => { fx.activeInput = inp; });
+        inp.addEventListener("input", fxSolveSystem);
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); fxSolveSystem(); } });
+      });
+      document.querySelectorAll(".fx-tbl-in").forEach(inp => {
+        inp.addEventListener("focus", () => { fx.activeInput = inp; });
+        inp.addEventListener("input", fxRenderTable);
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); fxRenderTable(); } });
+      });
+      document.getElementById("fxTblStart").addEventListener("input", fxRenderTable);
+      document.getElementById("fxTblStep").addEventListener("input", fxRenderTable);
+      document.getElementById("fxTblUp").addEventListener("click", () => {
+        const st = document.getElementById("fxTblStart");
+        const step = parseFloat(document.getElementById("fxTblStep").value) || 1;
+        st.value = Math.round(((parseFloat(st.value) || 0) - step * 2) * 1e6) / 1e6;
+        fxRenderTable();
+      });
+      document.getElementById("fxTblDown").addEventListener("click", () => {
+        const st = document.getElementById("fxTblStart");
+        const step = parseFloat(document.getElementById("fxTblStep").value) || 1;
+        st.value = Math.round(((parseFloat(st.value) || 0) + step * 2) * 1e6) / 1e6;
+        fxRenderTable();
+      });
+
       function insertText(txt, continueAns = false) {
-        if (fx.justEvaluated) {
+        // In MODE menu, pressing 1/2/3/4 selects mode directly
+        if (fx.mode === "mode") {
+          if (txt === "1") { setFxMode("comp"); return; }
+          if (txt === "2") { setFxMode("eqn"); return; }
+          if (txt === "3") { setFxMode("table"); return; }
+          if (txt === "4") { setFxMode("angle"); return; }
+          return;
+        }
+        const target = fx.activeInput || exprInp;
+        if (target === exprInp && fx.justEvaluated) {
           fx.justEvaluated = false;
           if (continueAns) {
-            exprInp.value = "Ans" + txt;
-            exprInp.focus();
-            exprInp.setSelectionRange(exprInp.value.length, exprInp.value.length);
+            target.value = "Ans" + txt;
+            target.focus();
+            target.setSelectionRange(target.value.length, target.value.length);
             return;
           } else {
-            exprInp.value = "";
+            target.value = "";
           }
         }
-        const st = exprInp.selectionStart ?? exprInp.value.length;
-        const en = exprInp.selectionEnd ?? exprInp.value.length;
-        exprInp.value = exprInp.value.slice(0, st) + txt + exprInp.value.slice(en);
-        exprInp.focus();
+        if (target.type === "number") {
+          const clean = txt === "−" ? "-" : txt;
+          if (/^[0-9.\-]$/.test(clean)) {
+            target.value = (target.value || "") + clean;
+            target.dispatchEvent(new Event("input"));
+          }
+          target.focus();
+          return;
+        }
+        const st = target.selectionStart ?? target.value.length;
+        const en = target.selectionEnd ?? target.value.length;
+        target.value = target.value.slice(0, st) + txt + target.value.slice(en);
+        target.focus();
         const pos = st + txt.length;
-        exprInp.setSelectionRange(pos, pos);
+        target.setSelectionRange(pos, pos);
+        if (target.classList.contains("fx-tbl-in")) fxRenderTable();
       }
 
       function evaluateNow() {
@@ -2865,11 +3065,24 @@
           if (act === "shift") { fx.shift = !fx.shift; updateFxIndicators(); return; }
           if (act === "hyp") { fx.hyp = !fx.hyp; updateFxIndicators(); return; }
           if (act === "mode") {
-            fx.angle = fx.angle === "DEG" ? "RAD" : "DEG";
-            updateFxIndicators();
+            setFxMode(fx.mode === "mode" ? "comp" : "mode");
             return;
           }
           if (act === "ac") {
+            if (fx.mode === "mode") { setFxMode("comp"); return; }
+            if (fx.mode === "eqn") {
+              document.querySelectorAll(".fx-eqn-in").forEach(i => { i.value = ""; });
+              document.getElementById("fxEqnOut").textContent = "Nhập a1,b1,c1 & a2,b2,c2";
+              document.getElementById("fxA1").focus();
+              return;
+            }
+            if (fx.mode === "table") {
+              document.getElementById("fxTblF").value = "";
+              document.getElementById("fxTblG").value = "";
+              fxRenderTable();
+              document.getElementById("fxTblF").focus();
+              return;
+            }
             exprInp.value = "";
             resDisp.textContent = "0.";
             fx.lastVal = null;
@@ -2881,21 +3094,36 @@
             return;
           }
           if (act === "del") {
-            fx.justEvaluated = false;
-            const st = exprInp.selectionStart ?? exprInp.value.length;
-            const en = exprInp.selectionEnd ?? exprInp.value.length;
-            if (st !== en) {
-              exprInp.value = exprInp.value.slice(0, st) + exprInp.value.slice(en);
-              exprInp.setSelectionRange(st, st);
-            } else if (st > 0) {
-              exprInp.value = exprInp.value.slice(0, st - 1) + exprInp.value.slice(st);
-              exprInp.setSelectionRange(st - 1, st - 1);
+            const target = fx.activeInput || exprInp;
+            if (target === exprInp) fx.justEvaluated = false;
+            if (target.type === "number") {
+              target.value = String(target.value || "").slice(0, -1);
+              target.dispatchEvent(new Event("input"));
+              target.focus();
+              return;
             }
-            exprInp.focus();
+            const st = target.selectionStart ?? target.value.length;
+            const en = target.selectionEnd ?? target.value.length;
+            if (st !== en) {
+              target.value = target.value.slice(0, st) + target.value.slice(en);
+              target.setSelectionRange(st, st);
+            } else if (st > 0) {
+              target.value = target.value.slice(0, st - 1) + target.value.slice(st);
+              target.setSelectionRange(st - 1, st - 1);
+            }
+            target.focus();
+            if (target.classList.contains("fx-tbl-in")) fxRenderTable();
             return;
           }
-          if (act === "ans") { insertText("Ans", false); fx.shift = false; updateFxIndicators(); return; }
+          if (act === "ans") {
+            insertText(fx.mode === "table" ? "X" : "Ans", false);
+            fx.shift = false;
+            updateFxIndicators();
+            return;
+          }
           if (act === "eq") {
+            if (fx.mode === "eqn") { fxSolveSystem(); return; }
+            if (fx.mode === "table") { fxRenderTable(); return; }
             if (fx.shift) { insertText("%", true); fx.shift = false; updateFxIndicators(); }
             else evaluateNow();
             return;
